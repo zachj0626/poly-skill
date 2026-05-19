@@ -1,0 +1,3737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FITFORMULA</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --midnight: #050810;
+    --midnight-2: #0a0f1c;
+    --midnight-3: #111a2e;
+    --electric: #00d4ff;
+    --electric-glow: rgba(0,212,255,0.5);
+    --electric-dim: #0891b2;
+    --magenta: #ff00ff;
+    --neon-green: #00ff88;
+    --danger: #ff3860;
+  }
+
+  /* Theme palettes — override accent colors */
+  body[data-theme="neon"] {
+    --electric: #ff00ff;
+    --electric-glow: rgba(255,0,255,0.5);
+    --electric-dim: #c026d3;
+  }
+  body[data-theme="matrix"] {
+    --electric: #00ff88;
+    --electric-glow: rgba(0,255,136,0.5);
+    --electric-dim: #15a85c;
+  }
+  body[data-theme="sunset"] {
+    --electric: #ff6b35;
+    --electric-glow: rgba(255,107,53,0.5);
+    --electric-dim: #c2410c;
+  }
+  body[data-theme="royal"] {
+    --electric: #a78bfa;
+    --electric-glow: rgba(167,139,250,0.5);
+    --electric-dim: #7c3aed;
+  }
+  body[data-theme="gold"] {
+    --electric: #fbbf24;
+    --electric-glow: rgba(251,191,36,0.5);
+    --electric-dim: #d97706;
+  }
+  body[data-theme="crimson"] {
+    --electric: #ef4444;
+    --electric-glow: rgba(239,68,68,0.5);
+    --electric-dim: #b91c1c;
+  }
+  body[data-theme="arctic"] {
+    --electric: #7dd3fc;
+    --electric-glow: rgba(125,211,252,0.5);
+    --electric-dim: #0284c7;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--midnight);
+    color: white;
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    margin: 0;
+  }
+
+  .display-font { font-family: 'Orbitron', sans-serif; }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.06) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: 0;
+    pointer-events: none;
+    animation: gridMove 25s linear infinite;
+  }
+  @keyframes gridMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 50px 50px; }
+  }
+
+  .glow-blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.35;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .title-glow {
+    text-shadow:
+      0 0 10px var(--electric-glow),
+      0 0 20px rgba(0,212,255,0.3),
+      0 0 40px rgba(0,212,255,0.2);
+  }
+
+  .panel {
+    background: linear-gradient(135deg, rgba(10,15,28,0.85), rgba(17,26,46,0.75));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 6px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--electric), transparent);
+    transition: left 0.6s ease;
+  }
+  .panel:hover {
+    border-color: rgba(0,212,255,0.7);
+    box-shadow: 0 0 25px rgba(0,212,255,0.18), inset 0 0 20px rgba(0,212,255,0.04);
+  }
+  .panel:hover::before { left: 100%; }
+
+  .item-chip {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 4px;
+    transition: all 0.2s ease;
+  }
+  .item-chip:hover {
+    background: rgba(0,212,255,0.1);
+    border-color: var(--electric);
+  }
+  .item-chip.in-wash { opacity: 0.4; border-style: dashed; }
+  .item-chip.in-wash .item-name { text-decoration: line-through; }
+
+  .btn-cyber {
+    background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(0,212,255,0.03));
+    border: 1px solid var(--electric-dim);
+    color: var(--electric);
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    cursor: pointer;
+  }
+  .btn-cyber:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(0,212,255,0.08));
+    border-color: var(--electric);
+    box-shadow: 0 0 18px rgba(0,212,255,0.5);
+    transform: translateY(-2px);
+  }
+  .btn-cyber:active:not(:disabled) { transform: translateY(0); }
+  .btn-cyber:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-cyber.active {
+    background: linear-gradient(135deg, var(--electric), #0891b2);
+    color: var(--midnight);
+    box-shadow: 0 0 25px var(--electric-glow);
+    border-color: var(--electric);
+  }
+
+  .btn-mega {
+    background: linear-gradient(135deg, var(--electric), #0891b2);
+    color: var(--midnight);
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 0.25em;
+    border: 2px solid var(--electric);
+    border-radius: 4px;
+    padding: 1.25rem 2rem;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,212,255,0.5), inset 0 0 10px rgba(255,255,255,0.1); }
+    50% { box-shadow: 0 0 50px rgba(0,212,255,0.9), 0 0 100px rgba(0,212,255,0.3), inset 0 0 10px rgba(255,255,255,0.2); }
+  }
+  .btn-mega:hover { transform: scale(1.02); animation: wiggle 0.5s ease; }
+  @keyframes wiggle {
+    0%, 100% { transform: scale(1.02) rotate(0deg); }
+    20% { transform: scale(1.02) rotate(-1.5deg); }
+    40% { transform: scale(1.02) rotate(1.5deg); }
+    60% { transform: scale(1.02) rotate(-1deg); }
+    80% { transform: scale(1.02) rotate(1deg); }
+  }
+  .btn-mega::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.7s ease;
+  }
+  .btn-mega:hover::before { transform: translateX(100%); }
+
+  input[type="text"], input[type="number"], input[type="password"] {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.25);
+    color: white;
+    font-family: 'Rajdhani', sans-serif;
+    transition: all 0.2s ease;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, input[type="password"]:focus {
+    outline: none;
+    border-color: var(--electric);
+    box-shadow: 0 0 12px rgba(0,212,255,0.4);
+    background: rgba(0,212,255,0.1);
+  }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 0.5; }
+
+  .wash-toggle {
+    appearance: none; -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--electric-dim);
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    background: rgba(0,212,255,0.05);
+  }
+  .wash-toggle:hover { border-color: var(--electric); box-shadow: 0 0 8px rgba(0,212,255,0.4); }
+  .wash-toggle:checked { background: var(--electric); border-color: var(--electric); }
+  .wash-toggle:checked::after {
+    content: '';
+    position: absolute;
+    left: 5px; top: 1px;
+    width: 5px; height: 10px;
+    border: solid var(--midnight);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  @keyframes revealItem {
+    from { opacity: 0; transform: translateY(20px) scale(0.92); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .reveal-item { animation: revealItem 0.5s cubic-bezier(0.34,1.56,0.64,1) backwards; }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--electric);
+    box-shadow: 0 0 10px var(--electric);
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--midnight-2); }
+  ::-webkit-scrollbar-thumb { background: var(--electric-dim); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--electric); }
+
+  .formula-tag {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-radius: 2px;
+    border: 1px solid currentColor;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 0.05em;
+    background: transparent;
+    user-select: none;
+    opacity: 0.3;
+  }
+  .formula-tag.active {
+    opacity: 1;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .formula-tag:hover:not(.active) { opacity: 0.7; }
+
+  /* Quantity pill — "×3" inline counter on each closet item */
+  .qty-pill {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 3px;
+    padding: 2px 4px;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+  .qty-pill:hover, .qty-pill:focus-within {
+    border-color: var(--electric);
+    background: rgba(0,212,255,0.2);
+    box-shadow: 0 0 6px rgba(0,212,255,0.3);
+  }
+  .qty-pill .qty-x {
+    color: var(--electric);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    margin-right: 2px;
+    user-select: none;
+  }
+  .qty-pill .qty-input {
+    width: 32px;
+    background: transparent;
+    border: none;
+    color: white;
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0;
+    -moz-appearance: textfield;
+  }
+  .qty-pill .qty-input:focus {
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+  }
+  .qty-pill .qty-input::-webkit-inner-spin-button,
+  .qty-pill .qty-input::-webkit-outer-spin-button {
+    opacity: 0.4;
+    height: 14px;
+  }
+  .qty-pill .qty-input.qty-multi { color: var(--electric); }
+
+  /* Subtype toggle (deo / cologne) for fragrance items */
+  .subtype-toggle {
+    display: inline-flex;
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 3px;
+    padding: 1px;
+    flex-shrink: 0;
+  }
+  .subtype-toggle button {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.4);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .subtype-toggle button:hover {
+    color: white;
+  }
+  .subtype-toggle button.active {
+    background: var(--electric);
+    color: var(--midnight);
+    box-shadow: 0 0 6px rgba(0,212,255,0.5);
+    font-weight: 700;
+  }
+
+  .delete-btn {
+    color: rgba(255,56,96,0.5);
+    transition: all 0.2s ease;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0 4px;
+  }
+  .delete-btn:hover { color: var(--danger); transform: scale(1.3) rotate(90deg); }
+
+  .corner-bracket { position: relative; }
+  .corner-bracket::before, .corner-bracket::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: var(--electric);
+    border-style: solid;
+  }
+  .corner-bracket::before { top: -5px; left: -5px; border-width: 2px 0 0 2px; }
+  .corner-bracket::after { bottom: -5px; right: -5px; border-width: 0 2px 2px 0; }
+
+  .scan-bar {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--electric), transparent);
+    animation: scanMove 1s ease-in-out infinite;
+  }
+  @keyframes scanMove {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .screen { display: flex; }
+  .screen.is-hidden { display: none; }
+  .screen-fade { animation: fadeInUp 0.5s ease; }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .select-card {
+    background: linear-gradient(135deg, rgba(10,15,28,0.85), rgba(17,26,46,0.7));
+    border: 1.5px solid rgba(0,212,255,0.25);
+    border-radius: 8px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .select-card:hover {
+    border-color: var(--electric);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,212,255,0.25);
+  }
+  .select-card.selected {
+    border-color: var(--electric);
+    background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,212,255,0.05));
+    box-shadow: 0 0 30px rgba(0,212,255,0.4), inset 0 0 20px rgba(0,212,255,0.1);
+  }
+  .select-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px; right: 12px;
+    color: var(--electric);
+    font-weight: bold;
+    font-size: 1.2rem;
+    text-shadow: 0 0 10px var(--electric);
+  }
+
+  .step-dot {
+    width: 32px; height: 4px;
+    background: rgba(0,212,255,0.2);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+  }
+  .step-dot.active { background: var(--electric); box-shadow: 0 0 10px var(--electric); }
+  .step-dot.done { background: var(--electric-dim); }
+
+  /* Color picker swatches (signup step 4) */
+  .color-swatch {
+    background: linear-gradient(135deg, rgba(10,15,28,0.85), rgba(17,26,46,0.7));
+    border: 1.5px solid rgba(0,212,255,0.25);
+    border-radius: 8px;
+    padding: 0.6rem 0.4rem;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .color-swatch:hover {
+    border-color: var(--electric);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,212,255,0.2);
+  }
+  .color-swatch.selected {
+    border-color: var(--electric);
+    background: linear-gradient(135deg, rgba(0,212,255,0.18), rgba(0,212,255,0.05));
+    box-shadow: 0 0 22px rgba(0,212,255,0.4);
+  }
+  .color-swatch.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 4px; right: 6px;
+    color: var(--electric);
+    font-weight: bold;
+    font-size: 0.85rem;
+    text-shadow: 0 0 8px var(--electric);
+  }
+  .color-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--swatch-color);
+    border: 2px solid rgba(255,255,255,0.25);
+    box-shadow: 0 0 10px rgba(255,255,255,0.05),
+                inset 0 2px 4px rgba(255,255,255,0.15);
+  }
+  .color-name {
+    font-size: 0.65rem;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 0.05em;
+    color: white;
+    font-weight: 700;
+  }
+
+  /* Small color dots for the profile badge */
+  .color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--dot-color);
+    border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: 0 0 4px rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+
+  /* ============ FAVORITES ============ */
+  .star-btn {
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #fbbf24;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .star-btn:hover {
+    background: rgba(251, 191, 36, 0.25);
+    border-color: #fbbf24;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+    transform: translateY(-1px);
+  }
+  .star-btn.saved {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: var(--midnight);
+    border-color: #fbbf24;
+    box-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+  }
+
+  .fav-card {
+    background: linear-gradient(135deg, rgba(10,15,28,0.9), rgba(17,26,46,0.75));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.4,0,0.2,1),
+                box-shadow 0.2s ease,
+                border-color 0.2s ease;
+    will-change: transform;
+    position: relative;
+    width: 250px;
+    flex-shrink: 0;
+    display: flex;
+    overflow: hidden;
+  }
+  .fav-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 56px;
+    height: 100%;
+    background: linear-gradient(135deg, var(--fav-color), color-mix(in srgb, var(--fav-color) 50%, transparent));
+    opacity: 0.18;
+    transition: opacity 0.2s ease;
+  }
+  .fav-card:hover {
+    border-color: var(--electric);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.4),
+                0 0 25px var(--electric-glow);
+  }
+  .fav-card:hover::before { opacity: 0.4; }
+  .fav-card:active {
+    transform: translateY(-2px);
+    transition-duration: 0.08s;
+  }
+  .fav-card.is-loaded {
+    border-color: #fbbf24;
+    box-shadow: 0 0 22px rgba(251,191,36,0.35);
+  }
+  .fav-card.is-loaded:hover {
+    box-shadow: 0 12px 28px rgba(0,0,0,0.4),
+                0 0 28px rgba(251,191,36,0.55);
+  }
+  .fav-card.is-loaded::before { opacity: 0.3; }
+
+  .fav-accent {
+    width: 56px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    position: relative;
+    z-index: 2;
+    border-right: 1px solid rgba(0,212,255,0.15);
+    filter: drop-shadow(0 0 10px var(--fav-color));
+  }
+  .fav-body {
+    padding: 0.65rem 0.8rem 0.65rem 0.7rem;
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .fav-formula-name {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--fav-color);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--fav-color) 40%, transparent);
+    line-height: 1.1;
+  }
+  .fav-icons {
+    display: flex;
+    gap: 0.15rem;
+    font-size: 0.85rem;
+    flex-wrap: nowrap;
+    align-items: center;
+    height: 1.2rem;
+    overflow: hidden;
+  }
+  .fav-preview {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .fav-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.6rem;
+    color: rgba(0,212,255,0.55);
+    letter-spacing: 0.05em;
+    margin-top: 0.15rem;
+  }
+  .fav-loaded-badge {
+    position: absolute;
+    top: 6px; left: 6px;
+    background: #fbbf24;
+    color: var(--midnight);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 1px 5px;
+    border-radius: 2px;
+    z-index: 3;
+  }
+  .fav-delete {
+    position: absolute;
+    top: 5px; right: 5px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,56,96,0.4);
+    color: rgba(255,138,160,0.8);
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+  }
+  .fav-delete:hover {
+    background: var(--danger);
+    color: white;
+    border-color: var(--danger);
+    transform: scale(1.1);
+  }
+
+  /* ============ LOCK BUTTONS ============ */
+  .lock-btn {
+    background: transparent;
+    border: 1px solid rgba(0,212,255,0.3);
+    color: rgba(255,255,255,0.4);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+    width: 26px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lock-btn:hover {
+    border-color: var(--electric);
+    color: var(--electric);
+  }
+  .lock-btn.locked {
+    background: rgba(0,212,255,0.2);
+    border-color: var(--electric);
+    color: var(--electric);
+    box-shadow: 0 0 6px rgba(0,212,255,0.4);
+  }
+
+  /* ============ ITEM COLOR DOTS ============ */
+  .item-color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--item-color);
+    border: 1px solid rgba(255,255,255,0.25);
+    flex-shrink: 0;
+  }
+  .signature-spark {
+    color: #fbbf24;
+    font-size: 0.7rem;
+    margin-left: 2px;
+    text-shadow: 0 0 6px rgba(251,191,36,0.6);
+    flex-shrink: 0;
+  }
+
+  .profile-badge {
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.4);
+    border-radius: 4px;
+    padding: 6px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .profile-pick {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 4px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+  }
+  .profile-pick:hover {
+    background: rgba(0,212,255,0.15);
+    border-color: var(--electric);
+    transform: translateY(-2px);
+  }
+
+  .error-msg {
+    background: rgba(255,56,96,0.1);
+    border: 1px solid rgba(255,56,96,0.5);
+    color: #ff8aa0;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+
+  @keyframes glitchPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.85; }
+  }
+
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid rgba(0,212,255,0.2);
+    border-top-color: var(--electric);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .save-indicator {
+    font-size: 0.65rem;
+    color: var(--neon-green);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .save-indicator.show { opacity: 1; }
+
+  /* ============ SETTINGS SCREEN ============ */
+  .settings-section {
+    margin-bottom: 1.75rem;
+  }
+  .settings-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--electric);
+    border-bottom: 1px solid rgba(0,212,255,0.25);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+  .settings-section.danger h3 {
+    color: #ff8aa0;
+    border-bottom-color: rgba(255,56,96,0.3);
+  }
+
+  /* Theme swatch */
+  .theme-swatch {
+    background: linear-gradient(135deg, rgba(10,15,28,0.85), rgba(17,26,46,0.7));
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 0.85rem;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    position: relative;
+  }
+  .theme-swatch:hover {
+    border-color: var(--swatch-hex);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--swatch-hex) 30%, transparent);
+  }
+  .theme-swatch.selected {
+    border-color: var(--swatch-hex);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--swatch-hex) 40%, transparent),
+                inset 0 0 18px color-mix(in srgb, var(--swatch-hex) 12%, transparent);
+  }
+  .theme-swatch.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 6px; right: 10px;
+    color: var(--swatch-hex);
+    font-weight: bold;
+    font-size: 1rem;
+    text-shadow: 0 0 8px var(--swatch-hex);
+  }
+  .theme-orb {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--swatch-hex), color-mix(in srgb, var(--swatch-hex) 50%, #000));
+    box-shadow: 0 0 15px var(--swatch-hex),
+                inset 0 -3px 8px rgba(0,0,0,0.4);
+    flex-shrink: 0;
+  }
+  .theme-info { flex: 1; }
+  .theme-info .name {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    color: white;
+  }
+  .theme-info .desc {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* Settings danger button */
+  .btn-danger {
+    background: rgba(255,56,96,0.08);
+    border: 1px solid rgba(255,56,96,0.4);
+    color: #ff8aa0;
+    border-radius: 4px;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .btn-danger:hover {
+    background: rgba(255,56,96,0.2);
+    border-color: var(--danger);
+    color: white;
+    box-shadow: 0 0 12px rgba(255,56,96,0.4);
+  }
+
+  /* Settings button in header */
+  .btn-icon {
+    background: rgba(0,212,255,0.06);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--electric);
+    border-radius: 4px;
+    width: 36px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 1rem;
+  }
+  .btn-icon:hover {
+    border-color: var(--electric);
+    box-shadow: 0 0 12px rgba(0,212,255,0.4);
+    transform: translateY(-1px);
+  }
+
+  /* Laundry day pill */
+  .laundry-day-pill {
+    display: inline-block;
+    background: rgba(251, 191, 36, 0.15);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: #fcd34d;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    animation: laundryPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes laundryPulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(251,191,36,0); }
+    50% { box-shadow: 0 0 10px rgba(251,191,36,0.5); }
+  }
+
+  /* Wash All quick button (per category) */
+  .wash-all-btn {
+    background: rgba(251,191,36,0.08);
+    border: 1px solid rgba(251,191,36,0.4);
+    color: #fcd34d;
+    border-radius: 4px;
+    padding: 3px 9px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .wash-all-btn:hover {
+    background: rgba(251,191,36,0.22);
+    border-color: #fcd34d;
+    color: white;
+    box-shadow: 0 0 10px rgba(251,191,36,0.5);
+    transform: translateY(-1px);
+  }
+
+  /* History strip (compact horizontal cards) */
+  .history-card {
+    flex-shrink: 0;
+    width: 130px;
+    background: rgba(10,15,28,0.7);
+    border: 1px solid rgba(0,212,255,0.18);
+    border-radius: 6px;
+    padding: 0.55rem 0.65rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .history-card:hover {
+    border-color: var(--electric);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,212,255,0.2);
+  }
+  .history-card .formula-line {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--hist-color);
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-card .icons-line {
+    font-size: 0.7rem;
+    margin-top: 2px;
+    line-height: 1;
+  }
+  .history-card .time-line {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.55rem;
+    color: rgba(0,212,255,0.5);
+    margin-top: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Stats dashboard */
+  .stat-tile {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 6px;
+    padding: 0.65rem;
+    text-align: center;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .stat-tile:hover {
+    border-color: var(--electric);
+    transform: translateY(-1px);
+  }
+  .stat-tile .stat-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: var(--electric);
+    line-height: 1;
+    text-shadow: 0 0 10px var(--electric-glow);
+  }
+  .stat-tile .stat-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.45);
+    margin-top: 4px;
+  }
+  .stat-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 5px;
+    font-size: 0.7rem;
+  }
+  .stat-bar-label {
+    flex: 0 0 70px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.6);
+    text-align: right;
+  }
+  .stat-bar-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(0,212,255,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--bar-color), color-mix(in srgb, var(--bar-color) 60%, transparent));
+    border-radius: 4px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 6px var(--bar-color);
+  }
+  .stat-bar-count {
+    flex: 0 0 28px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    color: white;
+    text-align: left;
+    font-weight: 700;
+  }
+
+  /* Vibe quick-pick chips */
+  .vibe-chip {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--electric);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .vibe-chip:hover {
+    border-color: var(--electric);
+    background: rgba(0,212,255,0.18);
+    box-shadow: 0 0 8px rgba(0,212,255,0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ============ PREMIUM ============ */
+  .premium-badge {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #1a1208;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.55rem;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    padding: 2px 7px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    box-shadow: 0 0 12px rgba(251,191,36,0.45);
+    text-shadow: none;
+  }
+  .premium-badge::before { content: '👑'; font-size: 0.7rem; }
+
+  .premium-lock {
+    position: absolute;
+    top: 4px; right: 4px;
+    background: rgba(0,0,0,0.7);
+    border: 1px solid rgba(251,191,36,0.6);
+    color: #fbbf24;
+    font-size: 0.65rem;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    pointer-events: none;
+  }
+
+  .theme-swatch.locked {
+    opacity: 0.6;
+    cursor: pointer; /* still clickable to prompt upgrade */
+  }
+  .theme-swatch.locked:hover {
+    opacity: 0.85;
+  }
+
+  /* Premium screen */
+  .premium-hero {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(217,119,6,0.05));
+    border: 1px solid rgba(251,191,36,0.3);
+    border-radius: 8px;
+    box-shadow: 0 0 30px rgba(251,191,36,0.15), inset 0 0 20px rgba(251,191,36,0.05);
+  }
+  .premium-hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 2.25rem;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(251,191,36,0.4);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+  .premium-price {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 2.5rem;
+    color: white;
+    line-height: 1;
+  }
+  .premium-price-month {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 400;
+  }
+
+  .feature-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(251,191,36,0.18);
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .feature-row:hover {
+    border-color: rgba(251,191,36,0.45);
+    background: rgba(251,191,36,0.05);
+  }
+  .feature-row .feature-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    width: 36px;
+    text-align: center;
+  }
+  .feature-row .feature-text { flex: 1; min-width: 0; }
+  .feature-row .feature-name {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    color: white;
+    line-height: 1.2;
+  }
+  .feature-row .feature-desc {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.3;
+    margin-top: 2px;
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #1a1208;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    border: 2px solid #fbbf24;
+    border-radius: 4px;
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    width: 100%;
+    box-shadow: 0 0 20px rgba(251,191,36,0.4),
+                inset 0 0 10px rgba(255,255,255,0.15);
+  }
+  .btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(251,191,36,0.6),
+                inset 0 0 10px rgba(255,255,255,0.2);
+  }
+
+  .demo-notice {
+    background: rgba(0,212,255,0.08);
+    border: 1px dashed rgba(0,212,255,0.5);
+    color: var(--electric);
+    border-radius: 6px;
+    padding: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    margin-top: 1rem;
+  }
+
+  /* Premium status indicator in header */
+  .premium-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(217,119,6,0.1));
+    border: 1px solid rgba(251,191,36,0.5);
+    color: #fbbf24;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .premium-status-pill:hover {
+    box-shadow: 0 0 12px rgba(251,191,36,0.5);
+    transform: translateY(-1px);
+  }
+  .premium-status-pill.upgrade {
+    background: rgba(0,212,255,0.08);
+    border-color: rgba(0,212,255,0.4);
+    color: var(--electric);
+  }
+  .premium-status-pill.upgrade:hover {
+    background: rgba(251,191,36,0.15);
+    border-color: rgba(251,191,36,0.5);
+    color: #fbbf24;
+  }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="grid-bg"></div>
+<div class="glow-blob" style="top: -10%; left: -5%; width: 500px; height: 500px; background: #00d4ff;"></div>
+<div class="glow-blob" style="bottom: -10%; right: -5%; width: 600px; height: 600px; background: #0066ff;"></div>
+<div class="glow-blob" style="top: 40%; left: 50%; width: 400px; height: 400px; background: #ff00ff; opacity: 0.15;"></div>
+
+<!-- ============ SCREEN: LOADING ============ -->
+<div id="screen-loading" class="screen min-h-screen items-center justify-center px-4 relative z-10">
+  <div class="text-center">
+    <div class="spinner mx-auto mb-6"></div>
+    <div class="display-font tracking-[0.4em] text-cyan-400 text-sm">CONNECTING TO DATABASE</div>
+    <div class="text-[10px] text-slate-500 mt-2 font-mono">FITFORMULA SYSTEMS v2.0</div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: WELCOME ============ -->
+<div id="screen-welcome" class="screen is-hidden min-h-screen items-center justify-center px-4 relative z-10">
+  <div class="screen-fade text-center max-w-2xl">
+    <div class="flex items-center justify-center gap-3 mb-6">
+      <div class="status-dot"></div>
+      <span class="display-font text-[10px] md:text-xs tracking-[0.4em] text-cyan-400">SYSTEM ONLINE — v2.0</span>
+      <div class="status-dot"></div>
+    </div>
+
+    <div class="corner-bracket inline-block px-8 py-4 mb-6">
+      <h1 class="display-font text-5xl md:text-7xl lg:text-8xl font-black tracking-tight title-glow leading-none" style="animation: glitchPulse 3s ease-in-out infinite">
+        FIT
+        <br>
+        <span class="text-cyan-400">FORMULA</span>
+      </h1>
+    </div>
+
+    <p class="text-slate-400 tracking-[0.3em] text-xs md:text-sm mb-2">// AI-POWERED STYLE ENGINE //</p>
+    <p class="text-slate-500 text-sm md:text-base mb-10 max-w-md mx-auto leading-relaxed" id="welcomeBlurb">
+      Build your digital closet. Pick a vibe. Hit one button. Get the perfect outfit.
+    </p>
+
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+      <button onclick="goToSignIn()" class="btn-cyber px-8 py-4 rounded text-sm tracking-widest" id="btnSignIn">
+        ▸ SIGN IN
+      </button>
+      <button onclick="goToSignUp()" class="btn-cyber px-8 py-4 rounded text-sm tracking-widest active">
+        ✦ SIGN UP
+      </button>
+    </div>
+
+    <p class="text-[10px] text-slate-600 tracking-[0.3em] mt-12">© FITFORMULA SYSTEMS</p>
+  </div>
+</div>
+
+<!-- ============ SCREEN: SIGN IN ============ -->
+<div id="screen-signin" class="screen is-hidden min-h-screen items-center justify-center px-4 py-8 relative z-10">
+  <div class="screen-fade w-full max-w-md">
+    <div class="text-center mb-8">
+      <div class="display-font text-[10px] tracking-[0.4em] text-cyan-400 mb-2">// AUTHENTICATION</div>
+      <h2 class="display-font text-3xl md:text-4xl font-black title-glow">SIGN IN</h2>
+    </div>
+
+    <div class="panel p-6 md:p-8">
+      <div id="profilePicker" class="mb-6 is-hidden">
+        <div class="text-[10px] text-cyan-400 mb-2 font-mono tracking-widest">SAVED PROFILES</div>
+        <div id="profilePickerList" class="flex flex-wrap gap-2"></div>
+        <div class="text-[10px] text-slate-600 mt-2">Click a profile to fill in your username</div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="display-font text-[10px] text-cyan-400 tracking-widest block mb-1">USERNAME</label>
+          <input type="text" id="signinUsername" autocomplete="username" maxlength="20"
+            class="w-full px-4 py-3 rounded display-font tracking-wider"
+            placeholder="username">
+        </div>
+        <div>
+          <label class="display-font text-[10px] text-cyan-400 tracking-widest block mb-1">PASSWORD</label>
+          <input type="password" id="signinPassword" autocomplete="current-password" maxlength="50"
+            class="w-full px-4 py-3 rounded display-font tracking-wider"
+            placeholder="••••••••">
+        </div>
+        <div id="signinError" class="error-msg is-hidden"></div>
+        <button onclick="doSignIn()" class="btn-cyber w-full py-3 rounded text-sm">⚡ LOGIN</button>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-cyan-500/20 text-center">
+        <span class="text-xs text-slate-500">No account? </span>
+        <button onclick="goToSignUp()" class="text-xs text-cyan-400 hover:text-cyan-300 underline display-font tracking-wider">SIGN UP</button>
+      </div>
+    </div>
+
+    <button onclick="showScreen('welcome')" class="btn-cyber w-full mt-4 py-2 rounded text-xs">◂ BACK</button>
+  </div>
+</div>
+
+<!-- ============ SCREEN: SIGN UP ============ -->
+<div id="screen-signup" class="screen is-hidden min-h-screen items-center justify-center px-4 py-8 relative z-10">
+  <div class="screen-fade w-full max-w-2xl">
+    <div class="text-center mb-8">
+      <div class="display-font text-[10px] tracking-[0.4em] text-cyan-400 mb-3" id="signupStepLabel">STEP 01 / 04 — CREDENTIALS</div>
+      <div class="flex items-center justify-center gap-2">
+        <div class="step-dot active" id="sdot-1"></div>
+        <div class="step-dot" id="sdot-2"></div>
+        <div class="step-dot" id="sdot-3"></div>
+        <div class="step-dot" id="sdot-4"></div>
+      </div>
+    </div>
+
+    <!-- STEP 1: Credentials -->
+    <div id="signup-step-1" class="panel p-6 md:p-8">
+      <h2 class="display-font text-2xl md:text-3xl font-bold mb-2 text-center">CREATE ACCOUNT</h2>
+      <p class="text-slate-400 text-center text-sm mb-6">Pick a username and password.</p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="display-font text-[10px] text-cyan-400 tracking-widest block mb-1">USERNAME</label>
+          <input type="text" id="signupUsername" maxlength="20"
+            class="w-full px-4 py-3 rounded display-font tracking-wider"
+            placeholder="pick a name">
+          <div class="text-[10px] text-slate-600 mt-1">2–20 characters, no spaces</div>
+        </div>
+        <div>
+          <label class="display-font text-[10px] text-cyan-400 tracking-widest block mb-1">PASSWORD</label>
+          <input type="password" id="signupPassword" maxlength="50"
+            class="w-full px-4 py-3 rounded display-font tracking-wider"
+            placeholder="••••••••">
+          <div class="text-[10px] text-slate-600 mt-1">At least 4 characters</div>
+        </div>
+        <div>
+          <label class="display-font text-[10px] text-cyan-400 tracking-widest block mb-1">CONFIRM PASSWORD</label>
+          <input type="password" id="signupPassword2" maxlength="50"
+            class="w-full px-4 py-3 rounded display-font tracking-wider"
+            placeholder="••••••••">
+        </div>
+        <div id="signupError1" class="error-msg is-hidden"></div>
+      </div>
+
+      <div class="flex justify-between mt-8">
+        <button onclick="showScreen('welcome')" class="btn-cyber px-6 py-3 rounded text-sm">◂ BACK</button>
+        <button onclick="signupNext1()" class="btn-cyber px-6 py-3 rounded text-sm">CONTINUE ▸</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Gender -->
+    <div id="signup-step-2" class="panel p-8 md:p-10 is-hidden">
+      <h2 class="display-font text-2xl md:text-3xl font-bold mb-2 text-center">PICK YOUR PROFILE</h2>
+      <p class="text-slate-400 text-center text-sm mb-8">Tap the one that fits you.</p>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="select-card" data-gender="boy" onclick="selectGender('boy')">
+          <div class="text-6xl mb-3">👦</div>
+          <div class="display-font font-bold tracking-widest">BOY</div>
+        </div>
+        <div class="select-card" data-gender="girl" onclick="selectGender('girl')">
+          <div class="text-6xl mb-3">👧</div>
+          <div class="display-font font-bold tracking-widest">GIRL</div>
+        </div>
+      </div>
+
+      <div class="flex justify-between mt-8">
+        <button onclick="signupShowStep(1)" class="btn-cyber px-6 py-3 rounded text-sm">◂ BACK</button>
+        <button id="step2Next" onclick="signupShowStep(3)" class="btn-cyber px-6 py-3 rounded text-sm" disabled>CONTINUE ▸</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Style -->
+    <div id="signup-step-3" class="panel p-8 md:p-10 is-hidden">
+      <h2 class="display-font text-2xl md:text-3xl font-bold mb-2 text-center">YOUR STYLE DNA</h2>
+      <p class="text-slate-400 text-center text-sm mb-8">What's your everyday vibe?</p>
+
+      <div id="styleGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+
+      <div id="signupError3" class="error-msg is-hidden mt-4"></div>
+
+      <div class="flex justify-between mt-8">
+        <button onclick="signupShowStep(2)" class="btn-cyber px-6 py-3 rounded text-sm">◂ BACK</button>
+        <button id="step3Next" onclick="signupShowStep(4)" class="btn-cyber px-6 py-3 rounded text-sm" disabled>CONTINUE ▸</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Signature Colors -->
+    <div id="signup-step-4" class="panel p-8 md:p-10 is-hidden">
+      <h2 class="display-font text-2xl md:text-3xl font-bold mb-2 text-center">SIGNATURE COLORS</h2>
+      <p class="text-slate-400 text-center text-sm mb-2">Pick your go-to colors. The ones you wear most.</p>
+      <p class="text-slate-600 text-center text-[11px] mb-6">Choose 1 to ${'5'} <span id="colorCount" class="text-cyan-400 font-bold">(0 selected)</span></p>
+
+      <div id="colorGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+
+      <div id="signupError4" class="error-msg is-hidden mt-4"></div>
+
+      <div class="flex justify-between mt-8">
+        <button onclick="signupShowStep(3)" class="btn-cyber px-6 py-3 rounded text-sm">◂ BACK</button>
+        <button id="step4Next" onclick="finishSignUp()" class="btn-cyber px-6 py-3 rounded text-sm" disabled>CREATE ACCOUNT ⚡</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: MAIN APP ============ -->
+<div id="screen-main" class="screen is-hidden flex-col relative z-10">
+  <div class="max-w-7xl w-full mx-auto px-4 py-6 md:py-10 screen-fade">
+
+    <header class="mb-8">
+      <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+        <div class="profile-badge">
+          <span class="text-lg" id="profileAvatar">👤</span>
+          <div>
+            <div class="text-[10px] text-cyan-400 font-mono tracking-widest leading-none">USER</div>
+            <div class="display-font font-bold text-sm tracking-wider leading-tight" id="profileName">—</div>
+          </div>
+          <span class="text-cyan-500/50">|</span>
+          <div>
+            <div class="text-[10px] text-cyan-400 font-mono tracking-widest leading-none">STYLE</div>
+            <div class="display-font font-bold text-sm tracking-wider leading-tight" id="profileStyle">—</div>
+          </div>
+          <span class="text-cyan-500/50 profile-colors-divider">|</span>
+          <div class="profile-colors-wrap">
+            <div class="text-[10px] text-cyan-400 font-mono tracking-widest leading-none">COLORS</div>
+            <div class="flex items-center gap-1 mt-1" id="profileColors"></div>
+          </div>
+          <span class="text-cyan-500/50">|</span>
+          <div class="save-indicator display-font tracking-widest" id="saveIndicator">✓ SAVED</div>
+        </div>
+
+        <div class="flex gap-2 items-center">
+          <span id="premiumStatusPill" class="premium-status-pill upgrade" onclick="openPremium()" title="Premium info">
+            ✨ UPGRADE
+          </span>
+          <button onclick="openSettings()" class="btn-icon" title="Settings">⚙</button>
+          <button onclick="logout()" class="btn-cyber px-3 py-1.5 rounded text-[10px]">⏻ LOGOUT</button>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <div class="flex items-center justify-center gap-3 mb-3">
+          <div class="status-dot"></div>
+          <span class="display-font text-[10px] md:text-xs tracking-[0.4em] text-cyan-400">SYSTEM ONLINE</span>
+          <div class="status-dot"></div>
+        </div>
+        <h1 class="display-font text-3xl md:text-5xl font-black tracking-tight title-glow leading-none">
+          FIT<span class="text-cyan-400">FORMULA</span>
+        </h1>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <section>
+        <div class="flex items-baseline justify-between border-b border-cyan-500/30 pb-2 mb-4">
+          <h2 class="display-font text-lg md:text-xl font-bold tracking-wider">// DIGITAL_CLOSET</h2>
+          <span class="text-xs text-cyan-400 font-mono" id="totalItems">0 ITEMS</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mb-3 leading-relaxed">
+          Tap the colored tags under each item to set which vibes it works for.
+          Check <span class="text-cyan-400">[ ]</span> when it's in the wash.
+        </p>
+        <div class="relative mb-3">
+          <input type="text" id="closetSearch" placeholder="🔍 SEARCH CLOSET..."
+            class="w-full px-3 py-2 text-sm rounded uppercase tracking-wider"
+            oninput="setClosetFilter(this.value)">
+          <button id="clearSearch" onclick="clearClosetFilter()"
+            class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-cyan-400 text-lg leading-none px-1 is-hidden">×</button>
+        </div>
+        <div id="closet"></div>
+      </section>
+
+      <section class="space-y-4 lg:sticky lg:top-6 self-start">
+        <div class="flex items-baseline justify-between border-b border-cyan-500/30 pb-2">
+          <h2 class="display-font text-lg md:text-xl font-bold tracking-wider">// FORMULA_CONSOLE</h2>
+          <span class="text-xs text-cyan-400 font-mono">READY</span>
+        </div>
+
+        <div class="panel p-5">
+          <div class="text-[10px] text-cyan-400 mb-3 font-mono tracking-widest">[01] SELECT VIBE</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="formulaButtons"></div>
+          <div class="mt-3 text-xs text-slate-400" id="formulaDesc">CHOOSE YOUR FORMULA TO BEGIN</div>
+        </div>
+
+        <div class="panel p-5">
+          <div class="text-[10px] text-cyan-400 mb-3 font-mono tracking-widest">[02] WEATHER SCAN</div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex flex-col items-center">
+              <label for="tempLow" class="display-font text-[9px] text-cyan-400 tracking-widest mb-1">LOW</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="tempLow" value="58" class="px-2 py-1.5 rounded w-16 text-center display-font text-lg">
+                <span class="display-font text-base text-cyan-400">°F</span>
+              </div>
+            </div>
+            <div class="text-cyan-500/40 text-2xl pt-4">→</div>
+            <div class="flex flex-col items-center">
+              <label for="tempHigh" class="display-font text-[9px] text-cyan-400 tracking-widest mb-1">HIGH</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="tempHigh" value="74" class="px-2 py-1.5 rounded w-16 text-center display-font text-lg">
+                <span class="display-font text-base text-cyan-400">°F</span>
+              </div>
+            </div>
+            <div class="flex-1 text-xs leading-tight min-w-[120px]" id="weatherStatus"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-4" id="conditionButtons"></div>
+        </div>
+
+        <div id="vibeChipsRow" class="flex flex-wrap gap-1.5 is-hidden"></div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button id="styleBtn" class="btn-mega col-span-2" style="font-size: 1.1rem; padding: 1.1rem 0.5rem;">
+            <span class="relative z-10">⚡ STYLE ME!</span>
+          </button>
+          <button id="surpriseBtn" onclick="surpriseMe()" class="btn-cyber rounded text-xs"
+            title="Pick a random vibe and style me">
+            🎲<br>SURPRISE
+          </button>
+        </div>
+
+        <div class="panel p-5 min-h-[240px]">
+          <div class="text-[10px] text-cyan-400 mb-3 font-mono tracking-widest">[03] OUTFIT_OUTPUT</div>
+          <div id="output" class="text-slate-500 text-center py-8 italic text-sm">
+            Welcome! Add some clothes to your closet to begin.
+          </div>
+        </div>
+
+        <p class="text-center text-[10px] text-slate-600 tracking-[0.3em] pt-2">◂ END OF CONSOLE ▸</p>
+      </section>
+    </div>
+
+    <!-- FAVORITES SECTION (full-width, below the 2-col grid) -->
+    <section class="mt-10">
+      <div class="flex items-baseline justify-between border-b border-yellow-500/30 pb-2 mb-4">
+        <h2 class="display-font text-lg md:text-xl font-bold tracking-wider">
+          <span class="text-yellow-400">⭐</span> // FAVORITES_VAULT
+        </h2>
+        <span class="text-xs text-yellow-400 font-mono" id="favCount">0 SAVED</span>
+      </div>
+      <div id="favoritesContainer">
+        <div class="text-xs text-slate-600 italic text-center py-4" id="favEmpty">
+          Your favorite outfits will appear here. Hit the <span class="text-yellow-400">⭐ SAVE</span> button after Style Me to keep one.
+        </div>
+        <div class="flex gap-3 overflow-x-auto px-1 pt-3 pb-3 is-hidden" id="favList"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY: last 10 generated outfits this session -->
+    <section class="mt-8 is-hidden" id="historySection">
+      <div class="flex items-baseline justify-between border-b border-cyan-500/30 pb-2 mb-4">
+        <h2 class="display-font text-base md:text-lg font-bold tracking-wider">
+          🕓 // RECENT_OUTFITS
+        </h2>
+        <button onclick="clearHistory()" class="text-[10px] text-slate-500 hover:text-cyan-400 font-mono tracking-wider">CLEAR</button>
+      </div>
+      <div class="flex gap-2 overflow-x-auto px-1 pt-2 pb-3" id="historyList"></div>
+      <p class="text-[10px] text-slate-600 italic">Last 10 outfits this session. Tap to view, then ⭐ to save it forever.</p>
+    </section>
+
+    <!-- STATS: closet analytics -->
+    <section class="mt-8">
+      <div class="flex items-baseline justify-between border-b border-cyan-500/30 pb-2 mb-4">
+        <h2 class="display-font text-base md:text-lg font-bold tracking-wider">
+          📊 // CLOSET_STATS
+        </h2>
+        <button onclick="toggleStats()" id="statsToggle" class="text-[10px] text-cyan-400 hover:text-cyan-300 font-mono tracking-wider">SHOW</button>
+      </div>
+      <div id="statsBody" class="is-hidden"></div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ SCREEN: SETTINGS ============ -->
+<div id="screen-settings" class="screen is-hidden flex-col relative z-10">
+  <div class="max-w-2xl w-full mx-auto px-4 py-6 md:py-10 screen-fade">
+
+    <header class="mb-8 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <div class="status-dot"></div>
+          <span class="display-font text-[10px] tracking-[0.4em] text-cyan-400">// SETTINGS</span>
+        </div>
+        <h1 class="display-font text-3xl md:text-4xl font-black title-glow">CONFIGURE</h1>
+      </div>
+      <button onclick="closeSettings()" class="btn-icon" title="Close" style="font-size: 1.5rem;">×</button>
+    </header>
+
+    <div class="panel p-5 md:p-7">
+
+      <!-- THEME -->
+      <div class="settings-section">
+        <h3>🎨 THEME</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="settingsThemeGrid"></div>
+      </div>
+
+      <!-- STYLE -->
+      <div class="settings-section">
+        <h3>✨ STYLE DNA</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="settingsStyleGrid"></div>
+      </div>
+
+      <!-- SIGNATURE COLORS -->
+      <div class="settings-section">
+        <h3>🌈 SIGNATURE COLORS <span class="text-slate-500 text-[10px] tracking-normal ml-1" id="settingsColorCount">(0)</span></h3>
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2" id="settingsColorGrid"></div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="settings-section">
+        <h3>👤 PROFILE</h3>
+        <div class="grid grid-cols-2 gap-3" id="settingsGenderGrid"></div>
+      </div>
+
+      <!-- DANGER ZONE -->
+      <div class="settings-section danger">
+        <h3>⚠ DANGER ZONE</h3>
+        <div class="flex flex-col gap-2">
+          <button onclick="settingsResetCloset()" class="btn-danger text-left">
+            🧹 EMPTY MY CLOSET
+            <div class="text-[10px] font-normal opacity-70 mt-0.5 normal-case tracking-normal" style="font-family: 'Rajdhani', sans-serif; letter-spacing: 0;">Delete every item in every category</div>
+          </button>
+          <button onclick="settingsClearFavorites()" class="btn-danger text-left">
+            🗑 CLEAR FAVORITES
+            <div class="text-[10px] font-normal opacity-70 mt-0.5 normal-case tracking-normal" style="font-family: 'Rajdhani', sans-serif; letter-spacing: 0;">Delete all saved outfits</div>
+          </button>
+          <button onclick="settingsDeleteAccount()" class="btn-danger text-left">
+            ☠ DELETE ACCOUNT
+            <div class="text-[10px] font-normal opacity-70 mt-0.5 normal-case tracking-normal" style="font-family: 'Rajdhani', sans-serif; letter-spacing: 0;">Permanently remove this profile and all its data</div>
+          </button>
+        </div>
+      </div>
+
+      <button onclick="closeSettings()" class="btn-mega w-full mt-2" style="font-size: 1rem; padding: 0.9rem;">
+        <span class="relative z-10">✓ DONE</span>
+      </button>
+    </div>
+
+    <p class="text-center text-[10px] text-slate-600 tracking-[0.3em] mt-4">◂ FITFORMULA SETTINGS ▸</p>
+  </div>
+</div>
+
+<!-- ============ SCREEN: PREMIUM ============ -->
+<div id="screen-premium" class="screen is-hidden flex-col relative z-10">
+  <div class="max-w-xl w-full mx-auto px-4 py-6 md:py-10 screen-fade">
+
+    <header class="mb-6 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="status-dot" style="background: #fbbf24; box-shadow: 0 0 10px #fbbf24;"></div>
+        <span class="display-font text-[10px] tracking-[0.4em]" style="color: #fbbf24;">// PREMIUM TIER</span>
+      </div>
+      <button onclick="closePremium()" class="btn-icon" title="Close" style="font-size: 1.5rem;">×</button>
+    </header>
+
+    <div class="premium-hero">
+      <div class="text-3xl mb-2">👑</div>
+      <h1>FITFORMULA+</h1>
+      <p class="text-slate-400 text-sm tracking-widest mb-4">UNLOCK YOUR FULL STYLE POTENTIAL</p>
+      <div class="premium-price">$5<span class="premium-price-month"> / month</span></div>
+      <p class="text-[10px] text-slate-500 mt-2 tracking-widest">CANCEL ANYTIME</p>
+    </div>
+
+    <div class="panel p-5 md:p-6">
+      <h2 class="display-font text-base font-bold tracking-widest mb-4 text-center" style="color: #fbbf24;">PREMIUM PERKS</h2>
+
+      <div class="feature-row">
+        <div class="feature-icon">⭐</div>
+        <div class="feature-text">
+          <div class="feature-name">UNLIMITED FAVORITES</div>
+          <div class="feature-desc">Save as many outfits as you want — no 20-fit cap</div>
+        </div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feature-icon">🕓</div>
+        <div class="feature-text">
+          <div class="feature-name">EXTENDED HISTORY</div>
+          <div class="feature-desc">Track your last 50 outfits instead of 10</div>
+        </div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feature-icon">🎨</div>
+        <div class="feature-text">
+          <div class="feature-name">EXCLUSIVE THEMES</div>
+          <div class="feature-desc">Gold, Crimson, and Arctic — premium color palettes</div>
+        </div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feature-icon">✨</div>
+        <div class="feature-text">
+          <div class="feature-name">CUSTOM VIBES</div>
+          <div class="feature-desc">Create your own formulas beyond the built-in 8</div>
+        </div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feature-icon">📝</div>
+        <div class="feature-text">
+          <div class="feature-name">OUTFIT NOTES</div>
+          <div class="feature-desc">Add notes to saved outfits — "wore to Maya's party"</div>
+        </div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feature-icon">👑</div>
+        <div class="feature-text">
+          <div class="feature-name">PREMIUM BADGE</div>
+          <div class="feature-desc">Show off your status in your profile</div>
+        </div>
+      </div>
+
+      <button id="upgradeBtn" onclick="activateDemoPremium()" class="btn-gold mt-5">
+        ✨ TRY PREMIUM (DEMO) ✨
+      </button>
+
+      <div class="demo-notice">
+        <strong>📌 DEMO MODE</strong><br>
+        This is a demo, not a real subscription — no money is charged and no payment info is needed. The Upgrade button just turns on the Premium features so you can try them out. In a real app, this is where Stripe or Apple/Google Pay would handle billing (with parent approval if you're under 18).
+      </div>
+
+      <button onclick="closePremium()" class="btn-cyber w-full mt-3 py-2 rounded text-xs">◂ MAYBE LATER</button>
+    </div>
+
+    <p class="text-center text-[10px] text-slate-600 tracking-[0.3em] mt-4">◂ FITFORMULA PREMIUM ▸</p>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // ============ "BACKEND" — STORAGE LAYER ====================
+  // ============================================================
+  // Uses Claude artifact's window.storage API for real persistence.
+  // Schema:
+  //   "users"            -> [{ username, passwordHash, gender, style, createdAt }]
+  //   "closet:<user>"    -> { tops: [], bottoms: [], shoes: [], accessories: [] }
+  //   "session"          -> { username }   (for auto-login)
+
+  // Storage layer — uses browser localStorage so it works anywhere on the web.
+  // Each user's data is stored on their own device. To share data across devices,
+  // you'd need a real server + database (a much bigger project).
+  const HAS_STORAGE = typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+
+  async function dbGet(key) {
+    if (!HAS_STORAGE) return null;
+    try {
+      const raw = window.localStorage.getItem('fitformula:' + key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function dbSet(key, value) {
+    if (!HAS_STORAGE) return false;
+    try {
+      window.localStorage.setItem('fitformula:' + key, JSON.stringify(value));
+      return true;
+    } catch (e) {
+      // Most likely cause: storage quota exceeded
+      console.error('Save failed:', e);
+      return false;
+    }
+  }
+
+  async function dbDelete(key) {
+    if (!HAS_STORAGE) return false;
+    try {
+      window.localStorage.removeItem('fitformula:' + key);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function hashPassword(pw) {
+    const data = new TextEncoder().encode(pw);
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function loadUsers() {
+    return (await dbGet('users')) || [];
+  }
+  async function saveUsers(users) {
+    return dbSet('users', users);
+  }
+  async function findUser(username) {
+    const users = await loadUsers();
+    return users.find(u => u.username.toLowerCase() === username.toLowerCase());
+  }
+  async function createUser(username, password, gender, style, colors) {
+    const users = await loadUsers();
+    if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
+      throw new Error('Username already exists');
+    }
+    const passwordHash = await hashPassword(password);
+    const newUser = { username, passwordHash, gender, style, colors: colors || [], createdAt: new Date().toISOString() };
+    users.push(newUser);
+    await saveUsers(users);
+    await dbSet(`closet:${username}`, { tops: [], bottoms: [], shoes: [], accessories: [] });
+    return newUser;
+  }
+  async function authenticate(username, password) {
+    const user = await findUser(username);
+    if (!user) return null;
+    const hash = await hashPassword(password);
+    return user.passwordHash === hash ? user : null;
+  }
+
+  async function updateUser(username, changes) {
+    const users = await loadUsers();
+    const idx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
+    if (idx === -1) return null;
+    users[idx] = { ...users[idx], ...changes };
+    await saveUsers(users);
+    return users[idx];
+  }
+
+  async function deleteUserAccount(username) {
+    const users = await loadUsers();
+    const filtered = users.filter(u => u.username.toLowerCase() !== username.toLowerCase());
+    await saveUsers(filtered);
+    await dbDelete(`closet:${username}`);
+    await dbDelete(`favorites:${username}`);
+  }
+
+  async function loadCloset(username) {
+    const data = await dbGet(`closet:${username}`);
+    return data || { tops: [], bottoms: [], shoes: [], accessories: [] };
+  }
+  async function saveCloset(username, closetData) {
+    return dbSet(`closet:${username}`, closetData);
+  }
+
+  async function loadFavorites(username) {
+    return (await dbGet(`favorites:${username}`)) || [];
+  }
+  async function saveFavorites(username, favs) {
+    return dbSet(`favorites:${username}`, favs);
+  }
+
+  async function setSession(username) { return dbSet('session', { username }); }
+  async function getSession() { return dbGet('session'); }
+  async function clearSession() { return dbDelete('session'); }
+
+  // ============================================================
+  // ============ FRONTEND — APP LOGIC =========================
+  // ============================================================
+
+  const FORMULAS = {
+    school:    { name: 'SCHOOL DAY', tag: 'BASIC',  desc: 'Comfortable, classic, ready to learn.',   color: '#00d4ff', emoji: '📚',  short: 'SCH' },
+    party:     { name: 'PARTY MODE', tag: 'FLASHY', desc: 'Bold, eye-catching, ready to dance.',     color: '#ff00ff', emoji: '🎉',  short: 'PTY' },
+    chill:     { name: 'CHILL SAT',  tag: 'COMFY',  desc: 'Relaxed, cozy, weekend mode activated.',  color: '#00ff88', emoji: '🛋️', short: 'CHL' },
+    sports:    { name: 'SPORTS',     tag: 'ACTIVE', desc: 'Athletic gear, ready to compete.',        color: '#ff6b35', emoji: '⚽',  short: 'SPT' },
+    church:    { name: 'CHURCH',     tag: 'FORMAL', desc: 'Respectful, neat, dressed up.',           color: '#ffd700', emoji: '⛪',  short: 'CHR' },
+    date:      { name: 'DATE NIGHT', tag: 'SHARP',  desc: 'Look your best, make an impression.',     color: '#ff66cc', emoji: '💖',  short: 'DTE' },
+    outdoors:  { name: 'OUTDOORS',   tag: 'RUGGED', desc: 'Hiking, parks, weather-ready gear.',      color: '#d4a574', emoji: '🏕️', short: 'OUT' },
+    sleepover: { name: 'SLEEPOVER',  tag: 'COZY',   desc: 'PJs, slippers, full chill mode.',         color: '#a78bfa', emoji: '🌙',  short: 'SLP' }
+  };
+  const FORMULA_KEYS = Object.keys(FORMULAS);
+
+  const CATEGORIES = [
+    { id: 'tops',        name: 'TOPS',        singular: 'TOP',       icon: '👕' },
+    { id: 'bottoms',     name: 'BOTTOMS',     singular: 'BOTTOM',    icon: '👖' },
+    { id: 'outerwear',   name: 'OUTERWEAR',   singular: 'JACKET',    icon: '🧥' },
+    { id: 'shoes',       name: 'SHOES',       singular: 'SHOE',      icon: '👟' },
+    { id: 'accessories', name: 'ACCESSORIES', singular: 'ACCESSORY', icon: '🧢' },
+    { id: 'fragrance',   name: 'FRAGRANCE',   singular: 'SCENT',     icon: '🧴' },
+    { id: 'pajamas',     name: 'PAJAMAS',     singular: 'PJ',        icon: '😴' }
+  ];
+  // Which categories the Style Me button picks from depends on the current vibe.
+  // Sleepover needs PJs, not jeans. Everything else uses the regular 4.
+  // Outerwear is never auto-picked — only added when it's cold.
+  function getPickCategories(formulaKey) {
+    if (formulaKey === 'sleepover') {
+      return CATEGORIES.filter(c => ['pajamas', 'shoes', 'accessories'].includes(c.id));
+    }
+    return CATEGORIES.filter(c => !['outerwear', 'pajamas'].includes(c.id));
+  }
+
+  const CONDITIONS = {
+    clear: { name: 'CLEAR', emoji: '☀️' },
+    rain:  { name: 'RAIN',  emoji: '🌧' },
+    snow:  { name: 'SNOW',  emoji: '❄️' }
+  };
+
+  const STYLES = {
+    streetwear: { name: 'STREETWEAR', emoji: '🧢', desc: 'Urban edge, fresh kicks, layered fits.' },
+    sporty:     { name: 'SPORTY',     emoji: '⚽', desc: 'Athletic, ready to move, performance gear.' },
+    preppy:     { name: 'PREPPY',     emoji: '🎓', desc: 'Clean classics, polished, put-together.' },
+    y2k:        { name: 'Y2K',        emoji: '✨', desc: 'Retro 2000s, bold prints, shiny fabrics.' },
+    skater:     { name: 'SKATER',     emoji: '🛹', desc: 'Loose fits, graphic tees, comfy DIY.' },
+    minimal:    { name: 'MINIMAL',    emoji: '⬜', desc: 'Clean lines, neutral colors, simple.' }
+  };
+
+  const COLORS = {
+    black:  { name: 'BLACK',  hex: '#0a0a0a' },
+    white:  { name: 'WHITE',  hex: '#f5f5f5' },
+    gray:   { name: 'GRAY',   hex: '#6b7280' },
+    blue:   { name: 'BLUE',   hex: '#3b82f6' },
+    navy:   { name: 'NAVY',   hex: '#1e3a8a' },
+    red:    { name: 'RED',    hex: '#ef4444' },
+    pink:   { name: 'PINK',   hex: '#ec4899' },
+    purple: { name: 'PURPLE', hex: '#a855f7' },
+    green:  { name: 'GREEN',  hex: '#22c55e' },
+    yellow: { name: 'YELLOW', hex: '#fbbf24' },
+    orange: { name: 'ORANGE', hex: '#f97316' },
+    brown:  { name: 'BROWN',  hex: '#92400e' }
+  };
+  const MAX_COLORS = 5;
+
+  const THEMES = {
+    cyber:  { name: 'CYBER',  desc: 'Electric blue · default',  hex: '#00d4ff', premium: false },
+    neon:   { name: 'NEON',   desc: 'Hot magenta',              hex: '#ff00ff', premium: false },
+    matrix: { name: 'MATRIX', desc: 'Hacker green',             hex: '#00ff88', premium: false },
+    sunset: { name: 'SUNSET', desc: 'Burnt orange',             hex: '#ff6b35', premium: false },
+    royal:  { name: 'ROYAL',  desc: 'Deep violet',              hex: '#a78bfa', premium: false },
+    gold:   { name: 'GOLD',   desc: 'Premium luxury gold',      hex: '#fbbf24', premium: true },
+    crimson:{ name: 'CRIMSON',desc: 'Dramatic deep red',        hex: '#ef4444', premium: true },
+    arctic: { name: 'ARCTIC', desc: 'Crystal blue ice',         hex: '#7dd3fc', premium: true }
+  };
+
+  let currentUser = null;
+  let signupData = { username: '', password: '', gender: '', style: '', colors: [] };
+  let nextId = 1;
+  const id = () => nextId++;
+  let closet = { tops: [], bottoms: [], shoes: [], accessories: [] };
+  let currentFormula = null;
+  let currentCondition = 'clear';
+
+  // FEATURE: Favorites + Lock & Reroll state
+  let currentOutfit = null;     // Currently displayed outfit (for save/reroll)
+  let lockedCats = new Set();   // category labels that are locked from rerolling
+  let favorites = [];           // loaded from DB on login
+  let loadedFavId = null;       // which favorite (if any) is currently displayed
+  let closetFilter = '';        // search filter for closet items
+  let outfitHistory = [];       // last 10 generated outfits (in-memory only, not persisted)
+  let recentVibes = [];         // last 3 used vibes for quick-pick chips
+
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('is-hidden'));
+    const target = document.getElementById('screen-' + name);
+    target.classList.remove('is-hidden');
+    target.querySelectorAll('.screen-fade').forEach(el => {
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = '';
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // Detect a color from an item name. Returns a color key from COLORS or null.
+  // Uses word-boundary keyword matching so "white" hits but "redshirt" doesn't (well, it would hit "red"...).
+  // Order matters — check more specific terms (navy) before general ones (blue).
+  function detectColor(name) {
+    const lower = ' ' + name.toLowerCase() + ' ';
+    const keywords = [
+      ['navy',   ['navy']],
+      ['black',  ['black', 'jet', 'onyx']],
+      ['white',  ['white', 'cream', 'ivory']],
+      ['gray',   ['gray', 'grey', 'silver', 'charcoal']],
+      ['blue',   ['blue', 'denim', 'aqua', 'cyan', 'teal']],
+      ['red',    ['red', 'crimson', 'scarlet']],
+      ['pink',   ['pink', 'rose', 'blush', 'magenta']],
+      ['purple', ['purple', 'violet', 'lavender', 'lilac']],
+      ['green',  ['green', 'olive', 'lime', 'mint', 'emerald']],
+      ['yellow', ['yellow', 'gold', 'mustard']],
+      ['orange', ['orange', 'coral', 'peach']],
+      ['brown',  ['brown', 'tan', 'beige', 'khaki', 'camel', 'chocolate']]
+    ];
+    for (const [colorKey, terms] of keywords) {
+      for (const t of terms) {
+        if (lower.includes(' ' + t + ' ') || lower.includes(' ' + t + 's ')) return colorKey;
+      }
+    }
+    return null;
+  }
+
+  // ============ STYLE INTELLIGENCE ============
+  // Classify an item's formality from its name. Used to prevent clashes like polo + sweatpants.
+  function getFormality(name) {
+    const n = name.toLowerCase();
+    // Order: most specific first
+    if (/\b(blazer|suit|tuxedo|gown|polo|tie|bowtie|vest|waistcoat)\b/.test(n)) return 'formal';
+    if (/\b(button.?up|button.?down|dress shirt|oxford shirt|collared)\b/.test(n)) return 'formal';
+    if (/\b(slacks|chinos|khakis|dress pants|trousers)\b/.test(n)) return 'formal';
+    if (/\b(loafers|oxfords|dress shoes|wingtips|brogues|heels)\b/.test(n)) return 'formal';
+    if (/\b(sweatpants|sweat pants|joggers|sweats|track pants|warm.?up)\b/.test(n)) return 'lounge';
+    if (/\b(slippers|crocs|flip.?flops|house shoes)\b/.test(n)) return 'lounge';
+    if (/\b(pajamas|pjs|pj|onesie|robe|nightgown|nightshirt)\b/.test(n)) return 'lounge';
+    if (/\b(jersey|gym shorts|workout|running shorts|track suit|cleats|spikes)\b/.test(n)) return 'athletic';
+    return 'neutral';
+  }
+
+  // Pairs that never go together
+  const FORMALITY_INCOMPATIBLE = {
+    formal: ['lounge', 'athletic'],
+    lounge: ['formal'],
+    athletic: ['formal']
+  };
+
+  // Score an outfit. Higher = better. Used to pick the best of several candidates.
+  function scoreOutfit(rows) {
+    let score = 0;
+    // Only consider main visible pieces — skip fragrance, accessories, pajamas
+    const visible = rows.filter(r =>
+      !['deodorant', 'cologne', 'accessories', 'pajamas'].includes(r.lockKey)
+    );
+    if (visible.length === 0) return 0;
+
+    // FORMALITY: penalize clashes hard (e.g., polo + sweatpants)
+    const levels = visible.map(r => getFormality(r.item.name));
+    for (let i = 0; i < levels.length; i++) {
+      for (let j = i + 1; j < levels.length; j++) {
+        const a = levels[i], b = levels[j];
+        if (a === 'neutral' || b === 'neutral') continue;
+        if (FORMALITY_INCOMPATIBLE[a] && FORMALITY_INCOMPATIBLE[a].includes(b)) {
+          score -= 25;
+        }
+      }
+    }
+
+    // COLOR: detect dominance and reward neutral contrast palettes
+    const colors = visible.map(r => detectColor(r.item.name)).filter(Boolean);
+
+    if (colors.length >= 2) {
+      const colorCount = {};
+      colors.forEach(c => { colorCount[c] = (colorCount[c] || 0) + 1; });
+      const sorted = Object.entries(colorCount).sort((a, b) => b[1] - a[1]);
+      const dominantColor = sorted[0][0];
+      const dominantPct = sorted[0][1] / colors.length;
+
+      // Single-color outfits: black is intentional, white is washed out
+      if (dominantPct >= 0.66) {
+        if (dominantColor === 'black') {
+          score += 4; // black-on-black is a look
+        } else if (dominantColor === 'white') {
+          score -= 18; // "all white tee + light jeans + white nikes" — penalized hard
+        } else if (dominantColor === 'gray') {
+          score -= 6;
+        } else {
+          score -= 5;
+        }
+      }
+
+      // Neutral palette bonus — preferred combos
+      const NEUTRALS = ['black', 'white', 'gray'];
+      const allNeutral = colors.every(c => NEUTRALS.includes(c));
+      if (allNeutral) {
+        const set = new Set(colors);
+        if (set.size >= 2) {
+          score += 12; // strong preference for neutral mixes
+          if (set.has('black') && set.has('white')) score += 5;
+          else if (set.has('black') && set.has('gray')) score += 3;
+          else if (set.has('white') && set.has('gray')) score += 3;
+        }
+      }
+    }
+
+    // Tiny random tiebreaker so equally-scored outfits don't always pick the same one
+    return score + Math.random() * 0.5;
+  }
+
+  function showError(elId, msg) {
+    const el = document.getElementById(elId);
+    el.textContent = msg;
+    el.classList.remove('is-hidden');
+  }
+  function clearError(elId) {
+    document.getElementById(elId).classList.add('is-hidden');
+  }
+
+  // ============ INITIAL BOOT ============
+  async function boot() {
+    await new Promise(r => setTimeout(r, 600));
+
+    if (!HAS_STORAGE) {
+      console.warn('localStorage not available — running in offline mode');
+      document.getElementById('welcomeBlurb').innerHTML = `
+        Build your digital closet. Pick a vibe. Hit one button. Get the perfect outfit.
+        <br><br>
+        <span class="text-yellow-400 text-xs">⚠ Browser storage unavailable (private browsing?) — data won't save.</span>
+      `;
+      showScreen('welcome');
+      return;
+    }
+
+    const session = await getSession();
+    if (session && session.username) {
+      const user = await findUser(session.username);
+      if (user) {
+        await loginAs(user);
+        return;
+      }
+    }
+
+    const users = await loadUsers();
+    const signInBtn = document.getElementById('btnSignIn');
+    if (users.length === 0) {
+      signInBtn.style.display = 'none';
+    }
+
+    showScreen('welcome');
+  }
+
+  function goToSignUp() {
+    signupData = { username: '', password: '', gender: '', style: '', colors: [] };
+    document.getElementById('signupUsername').value = '';
+    document.getElementById('signupPassword').value = '';
+    document.getElementById('signupPassword2').value = '';
+    clearError('signupError1');
+    clearError('signupError3');
+    clearError('signupError4');
+    document.querySelectorAll('#screen-signup .select-card.selected').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('#screen-signup .color-swatch.selected').forEach(c => c.classList.remove('selected'));
+    document.getElementById('step2Next').disabled = true;
+    document.getElementById('step3Next').disabled = true;
+    document.getElementById('step4Next').disabled = true;
+    document.getElementById('colorCount').textContent = '(0 selected)';
+    signupShowStep(1);
+    showScreen('signup');
+    setTimeout(() => document.getElementById('signupUsername').focus(), 100);
+  }
+
+  function signupShowStep(n) {
+    [1,2,3,4].forEach(i => {
+      document.getElementById('signup-step-' + i).classList.toggle('is-hidden', i !== n);
+      const dot = document.getElementById('sdot-' + i);
+      dot.classList.toggle('active', i === n);
+      dot.classList.toggle('done', i < n);
+    });
+    const labels = {
+      1: 'STEP 01 / 04 — CREDENTIALS',
+      2: 'STEP 02 / 04 — PROFILE',
+      3: 'STEP 03 / 04 — STYLE DNA',
+      4: 'STEP 04 / 04 — SIGNATURE COLORS'
+    };
+    document.getElementById('signupStepLabel').textContent = labels[n];
+  }
+
+  async function signupNext1() {
+    clearError('signupError1');
+    const username = document.getElementById('signupUsername').value.trim();
+    const pw = document.getElementById('signupPassword').value;
+    const pw2 = document.getElementById('signupPassword2').value;
+
+    if (username.length < 2) return showError('signupError1', 'Username must be at least 2 characters.');
+    if (username.length > 20) return showError('signupError1', 'Username too long (max 20).');
+    if (/\s/.test(username)) return showError('signupError1', 'No spaces in username.');
+    if (pw.length < 4) return showError('signupError1', 'Password must be at least 4 characters.');
+    if (pw !== pw2) return showError('signupError1', "Passwords don't match.");
+
+    const existing = await findUser(username);
+    if (existing) return showError('signupError1', 'Username already taken — pick another.');
+
+    signupData.username = username;
+    signupData.password = pw;
+    signupShowStep(2);
+  }
+
+  function selectGender(g) {
+    signupData.gender = g;
+    document.querySelectorAll('[data-gender]').forEach(el => {
+      el.classList.toggle('selected', el.dataset.gender === g);
+    });
+    document.getElementById('step2Next').disabled = false;
+  }
+
+  function buildStyleGrid() {
+    const grid = document.getElementById('styleGrid');
+    grid.innerHTML = '';
+    Object.entries(STYLES).forEach(([key, s]) => {
+      const card = document.createElement('div');
+      card.className = 'select-card';
+      card.dataset.style = key;
+      card.onclick = () => selectStyle(key);
+      card.innerHTML = `
+        <div class="text-4xl mb-2">${s.emoji}</div>
+        <div class="display-font font-bold tracking-widest text-sm">${s.name}</div>
+        <div class="text-[10px] text-slate-500 mt-1 leading-tight">${s.desc}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function selectStyle(key) {
+    signupData.style = key;
+    document.querySelectorAll('[data-style]').forEach(el => {
+      el.classList.toggle('selected', el.dataset.style === key);
+    });
+    document.getElementById('step3Next').disabled = false;
+  }
+
+  function buildColorGrid() {
+    const grid = document.getElementById('colorGrid');
+    grid.innerHTML = '';
+    Object.entries(COLORS).forEach(([key, c]) => {
+      const card = document.createElement('button');
+      card.className = 'color-swatch';
+      card.dataset.color = key;
+      card.style.setProperty('--swatch-color', c.hex);
+      card.onclick = () => toggleColor(key);
+      card.innerHTML = `
+        <div class="color-circle"></div>
+        <span class="color-name">${c.name}</span>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function toggleColor(key) {
+    const idx = signupData.colors.indexOf(key);
+    if (idx > -1) {
+      // Already selected — remove
+      signupData.colors.splice(idx, 1);
+    } else {
+      if (signupData.colors.length >= MAX_COLORS) {
+        // At limit — show a brief shake on the card they tried to add
+        return;
+      }
+      signupData.colors.push(key);
+    }
+    // Update visuals
+    document.querySelectorAll('[data-color]').forEach(el => {
+      el.classList.toggle('selected', signupData.colors.includes(el.dataset.color));
+    });
+    const count = signupData.colors.length;
+    document.getElementById('colorCount').textContent =
+      count === 0 ? '(0 selected)' : `(${count} selected)`;
+    document.getElementById('step4Next').disabled = count === 0;
+  }
+
+  async function finishSignUp() {
+    clearError('signupError4');
+    if (!signupData.username || !signupData.password || !signupData.gender || !signupData.style) {
+      return showError('signupError4', 'Missing info — go back and fill everything in.');
+    }
+    if (!signupData.colors || signupData.colors.length === 0) {
+      return showError('signupError4', 'Pick at least one signature color.');
+    }
+    try {
+      const user = await createUser(
+        signupData.username,
+        signupData.password,
+        signupData.gender,
+        signupData.style,
+        signupData.colors
+      );
+      await loginAs(user);
+    } catch (err) {
+      showError('signupError4', err.message || 'Sign up failed. Try again.');
+    }
+  }
+
+  async function goToSignIn() {
+    document.getElementById('signinUsername').value = '';
+    document.getElementById('signinPassword').value = '';
+    clearError('signinError');
+
+    const users = await loadUsers();
+    const pickerWrap = document.getElementById('profilePicker');
+    const pickerList = document.getElementById('profilePickerList');
+    if (users.length > 0) {
+      pickerList.innerHTML = '';
+      users.slice(0, 6).forEach(u => {
+        const div = document.createElement('div');
+        div.className = 'profile-pick';
+        div.innerHTML = `
+          <span>${u.gender === 'boy' ? '👦' : '👧'}</span>
+          <span class="display-font tracking-wider">${escapeHtml(u.username.toUpperCase())}</span>
+        `;
+        div.onclick = () => {
+          document.getElementById('signinUsername').value = u.username;
+          document.getElementById('signinPassword').focus();
+        };
+        pickerList.appendChild(div);
+      });
+      pickerWrap.classList.remove('is-hidden');
+    } else {
+      pickerWrap.classList.add('is-hidden');
+    }
+
+    showScreen('signin');
+    setTimeout(() => document.getElementById('signinUsername').focus(), 100);
+  }
+
+  async function doSignIn() {
+    clearError('signinError');
+    const username = document.getElementById('signinUsername').value.trim();
+    const pw = document.getElementById('signinPassword').value;
+    if (!username || !pw) return showError('signinError', 'Enter username and password.');
+
+    const user = await authenticate(username, pw);
+    if (!user) return showError('signinError', 'Wrong username or password.');
+
+    await loginAs(user);
+  }
+
+  document.getElementById('signinPassword').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSignIn();
+  });
+  document.getElementById('signinUsername').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('signinPassword').focus();
+  });
+
+  async function loginAs(user) {
+    currentUser = user;
+    closet = await loadCloset(user.username);
+    CATEGORIES.forEach(c => { if (!closet[c.id]) closet[c.id] = []; });
+    // Migrate older items that don't have a quantity field yet
+    CATEGORIES.forEach(c => closet[c.id].forEach(it => {
+      if (typeof it.quantity !== 'number' || it.quantity < 1) it.quantity = 1;
+    }));
+    // Migrate older fragrance items that don't have a subtype yet
+    (closet.fragrance || []).forEach(it => {
+      if (it.subtype !== 'cologne' && it.subtype !== 'deodorant') it.subtype = 'deodorant';
+    });
+    let maxId = 0;
+    CATEGORIES.forEach(c => closet[c.id].forEach(it => { if (it.id > maxId) maxId = it.id; }));
+    nextId = maxId + 1;
+
+    currentFormula = null;
+    await setSession(user.username);
+
+    document.getElementById('profileName').textContent = user.username.toUpperCase();
+    document.getElementById('profileAvatar').textContent = user.gender === 'boy' ? '👦' : '👧';
+    document.getElementById('profileStyle').textContent = STYLES[user.style]?.name || '—';
+
+    // Render signature colors as dots; hide the section for older accounts that don't have any
+    const colorsEl = document.getElementById('profileColors');
+    const colorsWrap = document.querySelector('.profile-colors-wrap');
+    const colorsDivider = document.querySelector('.profile-colors-divider');
+    if (user.colors && user.colors.length > 0) {
+      colorsEl.innerHTML = user.colors
+        .map(key => COLORS[key]
+          ? `<span class="color-dot" style="--dot-color: ${COLORS[key].hex}" title="${COLORS[key].name}"></span>`
+          : '')
+        .join('');
+      colorsWrap.style.display = '';
+      colorsDivider.style.display = '';
+    } else {
+      colorsWrap.style.display = 'none';
+      colorsDivider.style.display = 'none';
+    }
+
+    const totalItems = CATEGORIES.reduce((sum, cat) => sum + closet[cat.id].length, 0);
+    document.getElementById('output').innerHTML = totalItems === 0
+      ? `Welcome <span class="text-cyan-400 font-bold">${escapeHtml(user.username)}</span>!<br><span class="text-xs text-slate-600 mt-2 block">Add some clothes to your closet, pick a vibe, then hit STYLE ME!</span>`
+      : `Welcome back <span class="text-cyan-400 font-bold">${escapeHtml(user.username)}</span>!<br><span class="text-xs text-slate-600 mt-2 block">Pick a vibe and hit STYLE ME!</span>`;
+
+    showScreen('main');
+    renderCloset();
+    renderFormulas();
+    renderConditions();
+    updateWeather();
+
+    // Apply this user's theme
+    applyTheme(user.theme || 'cyber');
+
+    // Load favorites for this user
+    favorites = await loadFavorites(user.username);
+    currentOutfit = null;
+    loadedFavId = null;
+    lockedCats.clear();
+    closetFilter = '';
+    outfitHistory = [];
+    recentVibes = [];
+    statsExpanded = false;
+    const searchInput = document.getElementById('closetSearch');
+    if (searchInput) searchInput.value = '';
+    document.getElementById('clearSearch')?.classList.add('is-hidden');
+    document.getElementById('statsBody')?.classList.add('is-hidden');
+    const statsToggleBtn = document.getElementById('statsToggle');
+    if (statsToggleBtn) statsToggleBtn.textContent = 'SHOW';
+    renderFavorites();
+    renderHistory();
+    renderVibeChips();
+    updatePremiumStatusPill();
+  }
+
+  async function logout() {
+    await clearSession();
+    currentUser = null;
+    closet = { tops: [], bottoms: [], outerwear: [], shoes: [], accessories: [], fragrance: [], pajamas: [] };
+    currentFormula = null;
+    currentCondition = 'clear';
+    favorites = [];
+    currentOutfit = null;
+    loadedFavId = null;
+    lockedCats.clear();
+    closetFilter = '';
+    outfitHistory = [];
+    recentVibes = [];
+    statsExpanded = false;
+    applyTheme('cyber'); // reset to default theme on logout
+    showScreen('welcome');
+    const users = await loadUsers();
+    const signInBtn = document.getElementById('btnSignIn');
+    signInBtn.style.display = users.length === 0 ? 'none' : '';
+  }
+
+  // ============ MAIN APP RENDER ============
+  function setClosetFilter(value) {
+    closetFilter = value.trim().toLowerCase();
+    document.getElementById('clearSearch').classList.toggle('is-hidden', closetFilter.length === 0);
+    renderCloset();
+  }
+  function clearClosetFilter() {
+    closetFilter = '';
+    const input = document.getElementById('closetSearch');
+    if (input) input.value = '';
+    document.getElementById('clearSearch').classList.add('is-hidden');
+    renderCloset();
+  }
+
+  function renderCloset() {
+    const container = document.getElementById('closet');
+    container.innerHTML = '';
+    let total = 0;
+    let visibleCategories = 0;
+
+    CATEGORIES.forEach(cat => {
+      const allItems = closet[cat.id];
+      const items = closetFilter
+        ? allItems.filter(i => i.name.toLowerCase().includes(closetFilter))
+        : allItems;
+      const unitCount = allItems.reduce((s, i) => s + i.quantity, 0);
+      const availableUnits = allItems.filter(i => !i.wash).reduce((s, i) => s + i.quantity, 0);
+      total += unitCount;
+
+      // When searching, hide categories with no matches
+      if (closetFilter && items.length === 0 && allItems.length > 0) return;
+      visibleCategories++;
+
+      const washCount = allItems.filter(i => i.wash).length;
+      const isLaundryDay = allItems.length >= 3 && washCount / allItems.length > 0.5;
+
+      const panel = document.createElement('div');
+      panel.className = 'panel p-4 mb-4';
+      panel.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">${cat.icon}</span>
+            <h3 class="display-font font-bold tracking-wider">${cat.name}</h3>
+            ${isLaundryDay ? `<span class="laundry-day-pill" title="More than half of these are in the wash">🧺 LAUNDRY DAY</span>` : ''}
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono text-cyan-400">${availableUnits}/${unitCount} READY</span>
+            ${washCount > 0 ? `
+              <button class="wash-all-btn" onclick="quickDoLaundry('${cat.id}')" title="Mark every item in this category as clean">
+                🧺 WASH ALL <span class="opacity-60">(${washCount})</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+        <div class="space-y-1.5 mb-3 max-h-56 overflow-y-auto pr-1" id="list-${cat.id}"></div>
+        <div class="flex gap-2">
+          <input type="text"
+            placeholder="ADD ${cat.singular}..."
+            class="flex-1 px-3 py-1.5 text-sm rounded uppercase tracking-wider"
+            onkeydown="if(event.key==='Enter'){addItem('${cat.id}', this); event.preventDefault();}">
+          <button onclick="addItem('${cat.id}', this.previousElementSibling)"
+            class="btn-cyber px-3 py-1.5 text-xs rounded">+ ADD</button>
+        </div>
+      `;
+      container.appendChild(panel);
+
+      const list = panel.querySelector(`#list-${cat.id}`);
+      if (allItems.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-600 italic text-center py-3">Empty. Add your first ${cat.singular.toLowerCase()}!</div>`;
+      } else if (items.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-600 italic text-center py-3">No matches in ${cat.name.toLowerCase()}.</div>`;
+      } else {
+        items.forEach(item => list.appendChild(renderItem(cat.id, item)));
+      }
+    });
+
+    if (closetFilter && visibleCategories === 0 && total > 0) {
+      container.innerHTML = `<div class="panel p-6 text-center text-slate-400 text-sm">
+        No items match "<span class="text-cyan-400">${escapeHtml(closetFilter)}</span>".
+        <button onclick="clearClosetFilter()" class="block mx-auto mt-2 text-cyan-400 underline text-xs">Clear search</button>
+      </div>`;
+    }
+
+    document.getElementById('totalItems').textContent = `${total} ITEM${total === 1 ? '' : 'S'} LOADED`;
+  }
+
+  function renderItem(catId, item) {
+    const div = document.createElement('div');
+    div.className = `item-chip ${item.wash ? 'in-wash' : ''}`;
+
+    const tagsHtml = FORMULA_KEYS.map(key => {
+      const f = FORMULAS[key];
+      const isActive = item.formulas.includes(key);
+      return `<button class="formula-tag ${isActive ? 'active' : ''}"
+        style="color: ${f.color}"
+        onclick="toggleFormula('${catId}', ${item.id}, '${key}')"
+        title="${f.name}">${f.short}</button>`;
+    }).join('');
+
+    // Auto-detect a color from the item name and check if it's in the user's signature palette
+    const detectedColor = detectColor(item.name);
+    const userSig = (currentUser && currentUser.colors) || [];
+    const isSignatureMatch = detectedColor && userSig.includes(detectedColor);
+    const colorDotHtml = detectedColor
+      ? `<span class="item-color-dot" style="--item-color: ${COLORS[detectedColor].hex}" title="Color: ${COLORS[detectedColor].name}"></span>`
+      : '';
+    const sigSparkHtml = isSignatureMatch
+      ? `<span class="signature-spark" title="Matches your signature colors">✦</span>`
+      : '';
+
+    div.innerHTML = `
+      <div class="flex items-center gap-2 p-2 pb-1">
+        <input type="checkbox" class="wash-toggle" ${item.wash ? 'checked' : ''}
+          onchange="toggleWash('${catId}', ${item.id})"
+          title="In the wash">
+        ${colorDotHtml}
+        <span class="item-name flex-1 text-sm font-medium truncate">${escapeHtml(item.name)}</span>
+        ${sigSparkHtml}
+        <div class="qty-pill" title="How many you have">
+          <span class="qty-x">×</span>
+          <input type="number" min="1" max="99" value="${item.quantity}"
+            class="qty-input ${item.quantity > 1 ? 'qty-multi' : ''}"
+            onchange="setQuantity('${catId}', ${item.id}, this.value)"
+            onclick="this.select()">
+        </div>
+        <button class="delete-btn" onclick="deleteItem('${catId}', ${item.id})" title="Remove">×</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1 px-2 pb-2">
+        ${catId === 'fragrance' ? `
+          <div class="subtype-toggle" title="Type of fragrance">
+            <button class="${item.subtype === 'deodorant' ? 'active' : ''}"
+              onclick="setSubtype('${catId}', ${item.id}, 'deodorant')">🧴 DEO</button>
+            <button class="${item.subtype === 'cologne' ? 'active' : ''}"
+              onclick="setSubtype('${catId}', ${item.id}, 'cologne')">✨ COLOGNE</button>
+          </div>
+          <span class="text-cyan-500/30 mx-1">|</span>
+        ` : ''}
+        ${tagsHtml}
+      </div>
+    `;
+    return div;
+  }
+
+  function renderFormulas() {
+    const container = document.getElementById('formulaButtons');
+    container.innerHTML = '';
+    Object.entries(FORMULAS).forEach(([key, f]) => {
+      const btn = document.createElement('button');
+      btn.className = `btn-cyber py-3 px-2 rounded text-[10px] ${currentFormula === key ? 'active' : ''}`;
+      btn.innerHTML = `<div class="text-2xl mb-1">${f.emoji}</div><div>${f.name}</div>`;
+      btn.onclick = () => selectFormula(key);
+      container.appendChild(btn);
+    });
+
+    const desc = document.getElementById('formulaDesc');
+    if (currentFormula) {
+      const f = FORMULAS[currentFormula];
+      desc.innerHTML = `<span style="color:${f.color}">▸</span> <span class="uppercase tracking-wider">${f.tag}:</span> ${f.desc}`;
+    } else {
+      desc.textContent = 'CHOOSE YOUR FORMULA TO BEGIN';
+    }
+  }
+
+  function renderConditions() {
+    const container = document.getElementById('conditionButtons');
+    container.innerHTML = '';
+    const { high } = readTemps();
+    // Below 32°F: water freezes — only snow is possible. Above 32°F: too warm to snow.
+    const rainDisabled = !isNaN(high) && high < 32;
+    const snowDisabled = !isNaN(high) && high > 32;
+
+    // If the user has a now-impossible condition selected, snap back to clear
+    if ((currentCondition === 'rain' && rainDisabled) ||
+        (currentCondition === 'snow' && snowDisabled)) {
+      currentCondition = 'clear';
+    }
+
+    Object.entries(CONDITIONS).forEach(([key, c]) => {
+      const isDisabled = (key === 'rain' && rainDisabled) || (key === 'snow' && snowDisabled);
+      const btn = document.createElement('button');
+      btn.className = `btn-cyber py-2 px-2 rounded text-[10px] flex items-center justify-center gap-1.5 ${currentCondition === key ? 'active' : ''}`;
+      btn.disabled = isDisabled;
+      const tooltip = isDisabled
+        ? (key === 'rain' ? "Too cold for rain (high < 32°F)" : "Too warm for snow (high > 32°F)")
+        : c.name;
+      btn.title = tooltip;
+      btn.innerHTML = `<span class="text-base">${c.emoji}</span><span>${c.name}</span>`;
+      if (!isDisabled) btn.onclick = () => selectCondition(key);
+      container.appendChild(btn);
+    });
+  }
+
+  function selectCondition(key) {
+    currentCondition = key;
+    renderConditions();
+    updateWeather();
+  }
+
+  // ============ AUTO-SAVING ACTIONS ============
+  let saveTimer = null;
+  function flashSave() {
+    const ind = document.getElementById('saveIndicator');
+    ind.classList.add('show');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => ind.classList.remove('show'), 1500);
+  }
+
+  async function persistCloset() {
+    if (!currentUser) return;
+    await saveCloset(currentUser.username, closet);
+    flashSave();
+    if (statsExpanded) renderStats();
+  }
+
+  async function addItem(catId, input) {
+    const name = input.value.trim();
+    if (!name || name.length > 40) { input.value = ''; return; }
+    closet[catId].push({
+      id: id(),
+      name: name,
+      wash: false,
+      quantity: 1,
+      subtype: catId === 'fragrance' ? 'deodorant' : null,
+      formulas: catId === 'pajamas' ? ['sleepover'] : [...FORMULA_KEYS]
+    });
+    input.value = '';
+    renderCloset();
+    await persistCloset();
+  }
+
+  async function deleteItem(catId, itemId) {
+    closet[catId] = closet[catId].filter(i => i.id !== itemId);
+    renderCloset();
+    await persistCloset();
+  }
+
+  async function toggleWash(catId, itemId) {
+    const item = closet[catId].find(i => i.id === itemId);
+    if (item) item.wash = !item.wash;
+    renderCloset();
+    await persistCloset();
+  }
+
+  async function setQuantity(catId, itemId, value) {
+    const item = closet[catId].find(i => i.id === itemId);
+    if (!item) return;
+    let n = parseInt(value);
+    if (isNaN(n) || n < 1) n = 1;
+    if (n > 99) n = 99;
+    item.quantity = n;
+    renderCloset();
+    await persistCloset();
+  }
+
+  async function setSubtype(catId, itemId, subtype) {
+    const item = closet[catId].find(i => i.id === itemId);
+    if (!item) return;
+    item.subtype = subtype;
+    renderCloset();
+    await persistCloset();
+  }
+
+  // ============ QUICK CATEGORY ACTIONS ============
+  async function quickDoLaundry(catId) {
+    closet[catId].forEach(i => i.wash = false);
+    renderCloset();
+    await persistCloset();
+  }
+
+  async function toggleFormula(catId, itemId, formula) {
+    const item = closet[catId].find(i => i.id === itemId);
+    if (!item) return;
+    if (item.formulas.includes(formula)) {
+      item.formulas = item.formulas.filter(f => f !== formula);
+    } else {
+      item.formulas.push(formula);
+    }
+    renderCloset();
+    await persistCloset();
+  }
+
+  function selectFormula(key) {
+    currentFormula = key;
+    renderFormulas();
+  }
+
+  function surpriseMe() {
+    // Pick a random formula different from the current one (if any)
+    const choices = FORMULA_KEYS.filter(k => k !== currentFormula);
+    const pick = choices[Math.floor(Math.random() * choices.length)];
+    currentFormula = pick;
+    renderFormulas();
+    styleMe();
+  }
+
+  // Read both temps; auto-fix if user enters high < low
+  function readTemps() {
+    let low = parseInt(document.getElementById('tempLow').value);
+    let high = parseInt(document.getElementById('tempHigh').value);
+    if (isNaN(low) && isNaN(high)) return { low: NaN, high: NaN };
+    if (isNaN(low)) low = high;
+    if (isNaN(high)) high = low;
+    if (high < low) [low, high] = [high, low]; // swap if reversed
+    return { low, high };
+  }
+
+  function updateWeather() {
+    // Refresh condition button enabled/disabled state based on current temps
+    if (document.getElementById('conditionButtons')) {
+      renderConditions();
+    }
+    const { low, high } = readTemps();
+    const status = document.getElementById('weatherStatus');
+    const tempStr = (isNaN(low) && isNaN(high))
+      ? ''
+      : (low === high ? `${low}°F · ` : `${low}°/${high}°F · `);
+
+    // Snow and rain always take priority over temp-based status
+    if (currentCondition === 'snow') {
+      status.innerHTML = `<span class="text-cyan-200 font-bold display-font tracking-wider">❄ SNOW DAY</span><br><span class="text-slate-400">${tempStr}Heavy jacket needed</span>`;
+      return;
+    }
+    if (currentCondition === 'rain') {
+      const isCold = !isNaN(low) && low < 60;
+      const label = isCold ? '🌧 COLD RAIN' : '🌧 RAINY DAY';
+      const note = isCold ? 'Hood up + warm layers' : 'Bring a hood or hoodie';
+      status.innerHTML = `<span class="text-blue-300 font-bold display-font tracking-wider">${label}</span><br><span class="text-slate-400">${tempStr}${note}</span>`;
+      return;
+    }
+
+    // Clear — fall back to existing temp-based logic
+    if (isNaN(low) && isNaN(high)) {
+      status.innerHTML = `<span class="text-slate-500">Enter a temperature</span>`;
+      return;
+    }
+    if (high < 60) {
+      status.innerHTML = `<span class="text-cyan-400 font-bold display-font tracking-wider">❄ COLD ALL DAY</span><br><span class="text-slate-400">Outerwear required</span>`;
+    } else if (low < 60) {
+      status.innerHTML = `<span class="text-yellow-400 font-bold display-font tracking-wider">⚠ LAYER UP</span><br><span class="text-slate-400">Cold morning, mild day</span>`;
+    } else if (low > 85) {
+      status.innerHTML = `<span class="text-orange-400 font-bold display-font tracking-wider">☀ HOT</span><br><span class="text-slate-400">Stay cool, light fabrics</span>`;
+    } else if (high > 85) {
+      status.innerHTML = `<span class="text-orange-400 font-bold display-font tracking-wider">☀ WARM</span><br><span class="text-slate-400">Hot afternoon ahead</span>`;
+    } else {
+      status.innerHTML = `<span class="text-green-400 font-bold display-font tracking-wider">✓ MILD</span><br><span class="text-slate-400">No outerwear needed</span>`;
+    }
+  }
+  document.getElementById('tempLow').addEventListener('input', updateWeather);
+  document.getElementById('tempHigh').addEventListener('input', updateWeather);
+
+  function styleMe(opts = {}) {
+    const isReroll = opts.mode === 'reroll' && currentOutfit;
+    const output = document.getElementById('output');
+    const totalItems = CATEGORIES.reduce((sum, cat) => sum + closet[cat.id].length, 0);
+
+    if (totalItems === 0) {
+      output.innerHTML = `
+        <div class="py-4">
+          <div class="text-yellow-400 display-font tracking-widest">⚠ EMPTY CLOSET</div>
+          <div class="text-xs text-slate-400 mt-2">Add some clothes first!</div>
+          <div class="text-xs text-slate-500 mt-1">Use the +ADD buttons on the left.</div>
+        </div>`;
+      return;
+    }
+    if (!currentFormula) {
+      output.innerHTML = `
+        <div class="py-4">
+          <div class="text-red-400 display-font tracking-widest">⚠ NO FORMULA</div>
+          <div class="text-xs text-slate-400 mt-2">Pick a vibe up top first.</div>
+        </div>`;
+      return;
+    }
+
+    // Helper: pick N random items from a list (without duplicates)
+    function pickN(list, n) {
+      const pool = [...list];
+      const result = [];
+      while (pool.length > 0 && result.length < n) {
+        const idx = Math.floor(Math.random() * pool.length);
+        result.push(pool.splice(idx, 1)[0]);
+      }
+      return result;
+    }
+
+    // Helper: find a previously-locked row by lockKey (only meaningful during reroll)
+    function getLockedRow(key) {
+      if (!isReroll) return null;
+      return currentOutfit.rows.find(r => r.lockKey === key) || null;
+    }
+
+    // Generate ONE candidate outfit. Returns { rows, missing }.
+    // Multiple candidates are scored and the best is picked.
+    function generateCandidate() {
+      const outfitRows = [];
+      const missing = [];
+      const pickCats = getPickCategories(currentFormula);
+
+      pickCats.forEach(cat => {
+        // FRAGRANCE: lock deodorant and cologne separately
+        if (cat.id === 'fragrance') {
+          ['deodorant', 'cologne'].forEach(subtype => {
+            const lockKey = subtype;
+            if (lockedCats.has(lockKey)) {
+              const locked = getLockedRow(lockKey);
+              if (locked) { outfitRows.push(locked); return; }
+            }
+            const items = closet.fragrance.filter(i =>
+              !i.wash && i.formulas.includes(currentFormula) && i.subtype === subtype);
+            if (items.length === 0) {
+              missing.push(subtype.toUpperCase());
+            } else {
+              outfitRows.push({
+                label: subtype.toUpperCase(),
+                icon: subtype === 'deodorant' ? '🧴' : '✨',
+                lockKey,
+                item: items[Math.floor(Math.random() * items.length)]
+              });
+            }
+          });
+          return;
+        }
+
+        // ACCESSORIES: lock the whole group (1-3 items)
+        if (cat.id === 'accessories') {
+          if (lockedCats.has('accessories') && isReroll) {
+            currentOutfit.rows.filter(r => r.lockKey === 'accessories').forEach(r => outfitRows.push(r));
+            return;
+          }
+          const available = closet.accessories.filter(i => !i.wash && i.formulas.includes(currentFormula));
+          if (available.length === 0) {
+            missing.push(cat.name);
+            return;
+          }
+          const maxCount = Math.min(3, available.length);
+          const count = 1 + Math.floor(Math.random() * maxCount);
+          const chosen = pickN(available, count);
+          chosen.forEach((it, i) => {
+            const label = chosen.length === 1 ? 'ACCESSORY' : `ACCESSORY ${i + 1}`;
+            outfitRows.push({ label, icon: cat.icon, lockKey: 'accessories', item: it });
+          });
+          return;
+        }
+
+        // STANDARD CATEGORIES: tops, bottoms, shoes, pajamas
+        const lockKey = cat.id;
+        if (lockedCats.has(lockKey)) {
+          const locked = getLockedRow(lockKey);
+          if (locked) { outfitRows.push(locked); return; }
+        }
+        const available = closet[cat.id].filter(i => !i.wash && i.formulas.includes(currentFormula));
+        if (available.length === 0) {
+          missing.push(cat.name);
+        } else {
+          outfitRows.push({
+            label: cat.name, icon: cat.icon, lockKey,
+            item: available[Math.floor(Math.random() * available.length)]
+          });
+        }
+      });
+
+      return { rows: outfitRows, missing };
+    }
+
+    // Run multiple attempts and keep the best-scoring outfit.
+    // "missing" is deterministic (closet doesn't change between attempts), so check it once.
+    const ATTEMPTS = 14;
+    let outfitRows = null;
+    let bestScore = -Infinity;
+    let firstMissing = null;
+
+    for (let i = 0; i < ATTEMPTS; i++) {
+      const candidate = generateCandidate();
+      if (candidate.missing.length > 0) {
+        firstMissing = candidate.missing;
+        break;
+      }
+      const score = scoreOutfit(candidate.rows);
+      if (score > bestScore) {
+        bestScore = score;
+        outfitRows = candidate.rows;
+        // Early exit on a great outfit (saves work without losing quality)
+        if (score >= 18 && i >= 4) break;
+      }
+    }
+
+    if (firstMissing) {
+      output.innerHTML = `
+        <div class="py-4">
+          <div class="text-yellow-400 display-font tracking-widest">⚠ INSUFFICIENT WARDROBE</div>
+          <div class="text-xs text-slate-400 mt-2">No ${FORMULAS[currentFormula].name.toLowerCase()} items in: <span class="text-yellow-300">${firstMissing.join(', ')}</span></div>
+          <div class="text-xs text-slate-500 mt-2">Add items, do laundry, tag more clothes for this vibe, or label your fragrances as Deo/Cologne.</div>
+        </div>`;
+      return;
+    }
+
+    if (!outfitRows) {
+      // Should never happen if missing was empty, but safety net
+      outfitRows = generateCandidate().rows;
+    }
+
+    // Skip the scanning animation on reroll — feels snappier
+    if (!isReroll) {
+      output.innerHTML = `
+        <div class="py-8 text-center">
+          <div class="display-font tracking-[0.3em] text-cyan-400 text-sm mb-3 animate-pulse">SCANNING WARDROBE</div>
+          <div class="scan-bar w-full"></div>
+          <div class="text-[10px] text-slate-500 mt-3 font-mono">CALCULATING OPTIMAL FORMULA...</div>
+        </div>`;
+    }
+
+    setTimeout(() => {
+      const { low, high } = readTemps();
+      const indoors = currentFormula === 'sleepover';
+      const cold = !isNaN(low) && low < 60 && !indoors;
+      const rainy = currentCondition === 'rain' && !indoors;
+      const snowy = currentCondition === 'snow' && !indoors;
+      const needsOuterwear = cold || rainy || snowy;
+
+      let coldItem = null;
+      let alreadyWarm = false;
+      if (needsOuterwear) {
+        alreadyWarm = outfitRows.some(r => /jacket|hoodie|coat|sweater|sweatshirt|parka|fleece|raincoat|windbreaker/i.test(r.item.name));
+        if (!alreadyWarm) {
+          let warm = (closet.outerwear || []).filter(i => !i.wash && i.formulas.includes(currentFormula));
+          if (warm.length === 0) warm = (closet.outerwear || []).filter(i => !i.wash);
+          if (warm.length === 0) {
+            const candidates = [...(closet.tops || []), ...(closet.accessories || [])];
+            warm = candidates.filter(i =>
+              !i.wash &&
+              /jacket|hoodie|coat|sweater|sweatshirt|parka|fleece|raincoat|windbreaker/i.test(i.name));
+          }
+          if (warm.length > 0) coldItem = warm[Math.floor(Math.random() * warm.length)];
+        }
+      }
+
+      const willWarmUp = cold && !isNaN(high) && high >= 65 && currentCondition === 'clear';
+
+      currentOutfit = {
+        formulaKey: currentFormula,
+        condition: currentCondition,
+        low, high,
+        rows: outfitRows,
+        coldItem: coldItem ? { name: coldItem.name } : null,
+        alreadyWarm, needsOuterwear, willWarmUp,
+        cold, rainy, snowy
+      };
+
+      // Fresh roll resets locks AND favorite-loaded state, and gets logged to history
+      if (!isReroll) {
+        lockedCats.clear();
+        loadedFavId = null;
+        addToHistory(currentOutfit);
+        bumpRecentVibe(currentFormula);
+      }
+
+      renderOutfit(currentOutfit);
+    }, isReroll ? 300 : 800);
+  }
+
+  // ============ HISTORY ============
+  function addToHistory(outfit) {
+    // Deep clone so editing closet items later doesn't mutate the saved entry
+    const entry = {
+      id: 'hist_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+      savedAt: new Date().toISOString(),
+      outfit: JSON.parse(JSON.stringify(outfit))
+    };
+    outfitHistory.unshift(entry);
+    if (outfitHistory.length > getLimits().history) {
+      outfitHistory = outfitHistory.slice(0, getLimits().history);
+    }
+    renderHistory();
+  }
+
+  function loadHistoryEntry(id) {
+    const entry = outfitHistory.find(h => h.id === id);
+    if (!entry) return;
+    currentOutfit = JSON.parse(JSON.stringify(entry.outfit));
+    currentFormula = currentOutfit.formulaKey;
+    lockedCats.clear();
+    loadedFavId = null;
+    renderFormulas();
+    renderOutfit(currentOutfit);
+    document.getElementById('output').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function clearHistory() {
+    outfitHistory = [];
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const section = document.getElementById('historySection');
+    const list = document.getElementById('historyList');
+    if (!section || !list) return;
+    if (outfitHistory.length === 0) {
+      section.classList.add('is-hidden');
+      return;
+    }
+    section.classList.remove('is-hidden');
+    list.innerHTML = outfitHistory.map(entry => {
+      const o = entry.outfit;
+      const formula = FORMULAS[o.formulaKey];
+      const icons = o.rows.slice(0, 5).map(r => r.icon).join('');
+      const d = new Date(entry.savedAt);
+      const timeStr = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      return `
+        <div class="history-card" style="--hist-color: ${formula.color}"
+          onclick="loadHistoryEntry('${entry.id}')">
+          <div class="formula-line">${formula.emoji} ${formula.name}</div>
+          <div class="icons-line">${icons}</div>
+          <div class="time-line">${timeStr}</div>
+        </div>`;
+    }).join('');
+  }
+
+  // ============ VIBE QUICK-PICK ============
+  function bumpRecentVibe(key) {
+    if (!FORMULAS[key]) return;
+    recentVibes = [key, ...recentVibes.filter(k => k !== key)].slice(0, 3);
+    renderVibeChips();
+  }
+
+  // Suggest a vibe based on time of day + day of week. Best-effort.
+  function suggestVibeForToday() {
+    const now = new Date();
+    const day = now.getDay(); // 0 = Sun, 6 = Sat
+    const hour = now.getHours();
+
+    if (hour >= 21 || hour < 6) return 'sleepover'; // late night
+    if (day === 0 && hour < 13) return 'church';    // Sunday morning
+    if (day === 6) return 'chill';                  // Saturday default
+    if (day >= 1 && day <= 5 && hour >= 6 && hour < 16) return 'school'; // weekday school hours
+    if (hour >= 18) return 'date';                  // evening
+    return 'chill';
+  }
+
+  function renderVibeChips() {
+    const row = document.getElementById('vibeChipsRow');
+    if (!row) return;
+    const suggested = suggestVibeForToday();
+    const chips = [
+      { key: suggested, label: 'TODAY', emoji: '✨' }
+    ];
+    // Add up to 3 recent vibes that aren't already shown
+    recentVibes.forEach(k => {
+      if (chips.length < 4 && !chips.some(c => c.key === k && c.label === FORMULAS[k]?.name)) {
+        if (k !== suggested) {
+          chips.push({ key: k, label: FORMULAS[k].name, emoji: FORMULAS[k].emoji });
+        }
+      }
+    });
+    if (chips.length === 0) {
+      row.classList.add('is-hidden');
+      return;
+    }
+    row.classList.remove('is-hidden');
+    row.innerHTML = chips.map(c => `
+      <button class="vibe-chip" onclick="quickPickVibe('${c.key}')" title="${FORMULAS[c.key].name}">
+        <span>${c.emoji}</span><span>${c.label}</span>
+      </button>
+    `).join('');
+  }
+
+  function quickPickVibe(key) {
+    if (!FORMULAS[key]) return;
+    currentFormula = key;
+    renderFormulas();
+    styleMe();
+  }
+
+  // ============ STATS ============
+  let statsExpanded = false;
+  function toggleStats() {
+    statsExpanded = !statsExpanded;
+    document.getElementById('statsToggle').textContent = statsExpanded ? 'HIDE' : 'SHOW';
+    if (statsExpanded) renderStats();
+    document.getElementById('statsBody').classList.toggle('is-hidden', !statsExpanded);
+  }
+
+  function renderStats() {
+    const body = document.getElementById('statsBody');
+    if (!body) return;
+
+    // Aggregate
+    let totalUnits = 0;
+    let totalEntries = 0;
+    let washUnits = 0;
+    const colorCounts = {};
+    const vibeCounts = {};
+    FORMULA_KEYS.forEach(k => vibeCounts[k] = 0);
+    const categoryCounts = {};
+
+    CATEGORIES.forEach(cat => {
+      const items = closet[cat.id] || [];
+      const catUnits = items.reduce((s, i) => s + i.quantity, 0);
+      categoryCounts[cat.id] = catUnits;
+      totalUnits += catUnits;
+      totalEntries += items.length;
+      items.forEach(i => {
+        if (i.wash) washUnits += i.quantity;
+        const detected = detectColor(i.name);
+        if (detected) colorCounts[detected] = (colorCounts[detected] || 0) + i.quantity;
+        i.formulas.forEach(f => { if (vibeCounts[f] !== undefined) vibeCounts[f] += i.quantity; });
+      });
+    });
+
+    if (totalUnits === 0) {
+      body.innerHTML = `<div class="text-xs text-slate-600 italic text-center py-4">Closet is empty. Add some items to see stats.</div>`;
+      return;
+    }
+
+    // Tiles
+    const cleanUnits = totalUnits - washUnits;
+    const topCat = Object.entries(categoryCounts).sort((a,b) => b[1] - a[1])[0];
+    const topCatName = topCat[1] > 0 ? CATEGORIES.find(c => c.id === topCat[0]).name : '—';
+    const topVibeKey = Object.entries(vibeCounts).sort((a,b) => b[1] - a[1])[0][0];
+    const topVibe = FORMULAS[topVibeKey];
+
+    // Color bars (only colors with > 0)
+    const colorEntries = Object.entries(colorCounts)
+      .filter(([_, n]) => n > 0)
+      .sort((a, b) => b[1] - a[1]);
+    const maxColor = colorEntries.length > 0 ? colorEntries[0][1] : 1;
+    const colorRows = colorEntries.length > 0
+      ? colorEntries.map(([key, n]) => {
+          const c = COLORS[key];
+          const pct = (n / maxColor) * 100;
+          return `
+            <div class="stat-bar-row">
+              <span class="stat-bar-label">${c.name}</span>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill" style="--bar-color: ${c.hex}; width: ${pct}%"></div>
+              </div>
+              <span class="stat-bar-count">${n}</span>
+            </div>`;
+        }).join('')
+      : `<div class="text-xs text-slate-600 italic">No colors detected from item names yet.</div>`;
+
+    // Vibe bars
+    const vibeEntries = Object.entries(vibeCounts).sort((a, b) => b[1] - a[1]);
+    const maxVibe = vibeEntries[0][1] || 1;
+    const vibeRows = vibeEntries.map(([key, n]) => {
+      const f = FORMULAS[key];
+      const pct = maxVibe > 0 ? (n / maxVibe) * 100 : 0;
+      return `
+        <div class="stat-bar-row">
+          <span class="stat-bar-label">${f.short}</span>
+          <div class="stat-bar-track">
+            <div class="stat-bar-fill" style="--bar-color: ${f.color}; width: ${pct}%"></div>
+          </div>
+          <span class="stat-bar-count">${n}</span>
+        </div>`;
+    }).join('');
+
+    body.innerHTML = `
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="stat-tile">
+          <div class="stat-num">${totalUnits}</div>
+          <div class="stat-label">TOTAL ITEMS</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num" style="color: ${cleanUnits === totalUnits ? '#00ff88' : 'var(--electric)'}">${cleanUnits}</div>
+          <div class="stat-label">CLEAN & READY</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num" style="font-size: 0.95rem; line-height: 1.2;">${topCatName}</div>
+          <div class="stat-label">BIGGEST CATEGORY</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num" style="font-size: 0.95rem; color: ${topVibe.color}; line-height: 1.2;">${topVibe.emoji} ${topVibe.name}</div>
+          <div class="stat-label">TOP VIBE</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div>
+          <div class="display-font text-[10px] tracking-widest text-cyan-400 mb-2">// COLOR PALETTE</div>
+          ${colorRows}
+        </div>
+        <div>
+          <div class="display-font text-[10px] tracking-widest text-cyan-400 mb-2">// VIBE COVERAGE</div>
+          ${vibeRows}
+        </div>
+      </div>
+      <p class="text-[10px] text-slate-600 italic mt-4 text-center">Stats update live as you edit your closet.</p>
+    `;
+  }
+
+  function renderOutfit(outfit) {
+    const output = document.getElementById('output');
+    const formula = FORMULAS[outfit.formulaKey];
+    const condition = CONDITIONS[outfit.condition];
+    const tempDisplay = (isNaN(outfit.low) && isNaN(outfit.high))
+      ? '--'
+      : (outfit.low === outfit.high ? `${outfit.low}°` : `${outfit.low}° / ${outfit.high}°`);
+
+    let html = `
+      <div class="reveal-item" style="animation-delay: 0s">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-cyan-500/20">
+          <div>
+            <div class="text-[10px] text-slate-500 font-mono tracking-widest">FORMULA</div>
+            <div class="display-font font-bold text-base" style="color:${formula.color}">
+              ${formula.emoji} ${formula.name}
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-500 font-mono tracking-widest">${condition.emoji} ${tempDisplay === '--' ? '' : tempDisplay + 'F'}</div>
+            <div class="display-font font-bold text-sm text-white">${condition.name}</div>
+          </div>
+        </div>
+      </div>`;
+
+    outfit.rows.forEach((row, i) => {
+      const isLocked = lockedCats.has(row.lockKey);
+      const lockTitle = isLocked ? "Locked — won't change on reroll" : "Lock to keep on reroll";
+      html += `
+        <div class="reveal-item flex items-center gap-3 py-2 border-b border-cyan-500/10"
+             style="animation-delay: ${(i+1) * 0.06}s">
+          <div class="text-2xl flex-shrink-0">${row.icon}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] text-slate-500 font-mono tracking-widest">${row.label}</div>
+            <div class="display-font font-bold text-cyan-300 text-sm truncate">${escapeHtml(row.item.name)}</div>
+          </div>
+          <button class="lock-btn ${isLocked ? 'locked' : ''}"
+            onclick="toggleLock('${row.lockKey}')"
+            title="${lockTitle}">${isLocked ? '🔒' : '🔓'}</button>
+        </div>`;
+    });
+
+    if (outfit.needsOuterwear) {
+      let prefix;
+      if (outfit.snowy) prefix = `❄ It's a snow day!`;
+      else if (outfit.rainy && outfit.cold) prefix = `🌧 Cold and rainy today.`;
+      else if (outfit.rainy) prefix = `🌧 It's raining today.`;
+      else prefix = `It's only ${outfit.low}°F this morning!`;
+
+      const layerNote = outfit.willWarmUp ? ` Bring it — you can take it off when it hits ${outfit.high}°F.` : '';
+      const verb = outfit.snowy ? 'Bundle up in' : (outfit.rainy ? 'Stay dry in' : 'Throw on');
+      const fallback = outfit.snowy ? 'your warmest jacket' : (outfit.rainy ? 'a hoodie or rain jacket' : 'a jacket or hoodie');
+
+      const msg = outfit.alreadyWarm
+        ? `${prefix} Your outfit already has warm layers — you're set! 🧥`
+        : outfit.coldItem
+          ? `${prefix} ${verb} your <span class="font-bold text-cyan-300">${escapeHtml(outfit.coldItem.name)}</span>.${layerNote} 🧥`
+          : `${prefix} Grab <span class="font-bold text-cyan-300">${fallback}</span>!${layerNote} 🧥`;
+      html += `
+        <div class="reveal-item mt-4 p-3 rounded border border-cyan-400/60"
+             style="animation-delay: ${(outfit.rows.length+1) * 0.06}s; background: rgba(0,212,255,0.08)">
+          <div class="text-[10px] text-cyan-400 font-mono mb-1 tracking-widest">⚠ WEATHER OVERRIDE</div>
+          <div class="text-sm">${msg}</div>
+        </div>`;
+    }
+
+    // Action row: Save / Reroll / Unlock All
+    const isFavorited = isCurrentOutfitSaved();
+    const allLocked = outfit.rows.length > 0 && outfit.rows.every(r => lockedCats.has(r.lockKey));
+    const offsetDelay = (outfit.rows.length + (outfit.needsOuterwear ? 2 : 1)) * 0.06;
+    html += `
+      <div class="reveal-item flex flex-wrap gap-2 mt-4" style="animation-delay: ${offsetDelay}s">
+        <button onclick="saveCurrentOutfit()" class="star-btn ${isFavorited ? 'saved' : ''}"
+          ${isFavorited ? 'disabled style="cursor:default; opacity:0.85"' : ''}>
+          ${isFavorited ? '⭐ SAVED' : '⭐ SAVE'}
+        </button>
+        <button onclick="rerollOutfit()" class="btn-cyber px-3 py-1.5 rounded text-xs"
+          ${allLocked ? 'disabled' : ''}
+          title="${allLocked ? 'Unlock at least one item to reroll' : 'Reroll unlocked items'}">
+          🎲 REROLL
+        </button>
+        ${lockedCats.size > 0 ? `<button onclick="clearLocks()" class="btn-cyber px-3 py-1.5 rounded text-xs">🔓 UNLOCK ALL</button>` : ''}
+      </div>`;
+
+    output.innerHTML = html;
+  }
+
+  // ============ LOCK & REROLL ============
+  function toggleLock(key) {
+    if (lockedCats.has(key)) lockedCats.delete(key);
+    else lockedCats.add(key);
+    if (currentOutfit) renderOutfit(currentOutfit);
+  }
+
+  function clearLocks() {
+    lockedCats.clear();
+    if (currentOutfit) renderOutfit(currentOutfit);
+  }
+
+  function rerollOutfit() {
+    if (!currentOutfit) return;
+    styleMe({ mode: 'reroll' });
+  }
+
+  // ============ FAVORITES VAULT ============
+  function isCurrentOutfitSaved() {
+    if (!currentOutfit) return false;
+    return loadedFavId !== null && favorites.some(f => f.id === loadedFavId);
+  }
+
+  function makeOutfitName(outfit) {
+    const formula = FORMULAS[outfit.formulaKey];
+    const date = new Date();
+    const dateStr = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return `${formula.emoji} ${formula.name} · ${dateStr}`;
+  }
+
+  async function saveCurrentOutfit() {
+    if (!currentOutfit || !currentUser || isCurrentOutfitSaved()) return;
+    const fav = {
+      id: 'fav_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+      name: makeOutfitName(currentOutfit),
+      savedAt: new Date().toISOString(),
+      // Deep clone so editing closet items later doesn't mutate the saved fav
+      outfit: JSON.parse(JSON.stringify(currentOutfit))
+    };
+    const limit = getLimits().favorites;
+    if (favorites.length >= limit && !isPremium()) {
+      // Drop the oldest non-favorite-of-favorites — actually just block the new save
+      if (!confirm(`You've hit the ${limit}-favorite limit on the free plan. Delete the oldest favorite to make room? (Or upgrade to Premium for unlimited.)`)) {
+        return;
+      }
+      favorites = favorites.slice(0, limit - 1);
+    }
+    favorites.unshift(fav);
+    if (favorites.length > limit) favorites = favorites.slice(0, limit);
+    loadedFavId = fav.id;
+    await saveFavorites(currentUser.username, favorites);
+    renderFavorites();
+    renderOutfit(currentOutfit);
+  }
+
+  async function deleteFavorite(id) {
+    if (!currentUser) return;
+    favorites = favorites.filter(f => f.id !== id);
+    if (loadedFavId === id) loadedFavId = null;
+    await saveFavorites(currentUser.username, favorites);
+    renderFavorites();
+    if (currentOutfit) renderOutfit(currentOutfit);
+  }
+
+  function loadFavorite(id) {
+    const fav = favorites.find(f => f.id === id);
+    if (!fav) return;
+    currentOutfit = JSON.parse(JSON.stringify(fav.outfit));
+    currentFormula = currentOutfit.formulaKey;
+    lockedCats.clear();
+    loadedFavId = id;
+    renderFormulas();
+    renderOutfit(currentOutfit);
+    renderFavorites();
+    document.getElementById('output').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function renderFavorites() {
+    const list = document.getElementById('favList');
+    const empty = document.getElementById('favEmpty');
+    const count = document.getElementById('favCount');
+    if (!list) return;
+
+    count.textContent = `${favorites.length} SAVED`;
+
+    if (favorites.length === 0) {
+      list.classList.add('is-hidden');
+      empty.classList.remove('is-hidden');
+      return;
+    }
+    empty.classList.add('is-hidden');
+    list.classList.remove('is-hidden');
+    list.innerHTML = favorites.map(fav => {
+      const outfit = fav.outfit;
+      const formula = FORMULAS[outfit.formulaKey];
+      const condition = CONDITIONS[outfit.condition] || CONDITIONS.clear;
+      const isLoaded = loadedFavId === fav.id;
+
+      // Item icons row — show up to 6 unique icons from the outfit
+      const icons = outfit.rows.slice(0, 6).map(r => `<span>${r.icon}</span>`).join('');
+
+      // Item name preview — first 2 items joined, with +N more if extra
+      const previewItems = outfit.rows.slice(0, 2).map(r => escapeHtml(r.item.name)).join(' · ');
+      const remaining = outfit.rows.length - 2;
+      const moreText = remaining > 0 ? ` <span class="text-cyan-400/70">+${remaining}</span>` : '';
+
+      // Temp + date footer
+      const tempStr = (isNaN(outfit.low) && isNaN(outfit.high))
+        ? ''
+        : (outfit.low === outfit.high ? `${outfit.low}°` : `${outfit.low}°/${outfit.high}°`);
+      const d = new Date(fav.savedAt);
+      const dateStr = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+      return `
+        <div class="fav-card ${isLoaded ? 'is-loaded' : ''}"
+          style="--fav-color: ${formula.color}"
+          onclick="loadFavorite('${fav.id}')">
+          ${isLoaded ? `<span class="fav-loaded-badge">LOADED</span>` : ''}
+          <button class="fav-delete" onclick="event.stopPropagation(); deleteFavorite('${fav.id}')" title="Delete">×</button>
+          <div class="fav-accent">${formula.emoji}</div>
+          <div class="fav-body">
+            <div class="fav-formula-name">${formula.name}</div>
+            <div class="fav-icons">${icons}</div>
+            <div class="fav-preview">${previewItems}${moreText}</div>
+            <div class="fav-meta">
+              <span>${condition.emoji} ${tempStr}</span>
+              <span>${dateStr}</span>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  document.getElementById('styleBtn').addEventListener('click', () => styleMe());
+
+  // ============ THEME ============
+  function applyTheme(themeKey) {
+    if (!THEMES[themeKey]) themeKey = 'cyber';
+    if (themeKey === 'cyber') {
+      document.body.removeAttribute('data-theme');
+    } else {
+      document.body.setAttribute('data-theme', themeKey);
+    }
+  }
+
+  // ============ SETTINGS ============
+  function openSettings() {
+    if (!currentUser) return;
+    renderSettings();
+    showScreen('settings');
+  }
+
+  function closeSettings() {
+    showScreen('main');
+  }
+
+  function renderSettings() {
+    // Themes
+    const themeGrid = document.getElementById('settingsThemeGrid');
+    const userTheme = currentUser.theme || 'cyber';
+    themeGrid.innerHTML = Object.entries(THEMES).map(([key, t]) => {
+      const isLocked = t.premium && !isPremium();
+      return `
+        <button class="theme-swatch ${userTheme === key ? 'selected' : ''} ${isLocked ? 'locked' : ''}"
+          style="--swatch-hex: ${t.hex}"
+          onclick="changeTheme('${key}')">
+          ${isLocked ? '<span class="premium-lock">👑 PRO</span>' : ''}
+          <div class="theme-orb"></div>
+          <div class="theme-info">
+            <div class="name">${t.name}</div>
+            <div class="desc">${t.desc}</div>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    // Styles
+    const styleGrid = document.getElementById('settingsStyleGrid');
+    styleGrid.innerHTML = Object.entries(STYLES).map(([key, s]) => `
+      <button class="select-card ${currentUser.style === key ? 'selected' : ''}"
+        onclick="changeStyle('${key}')">
+        <div class="text-3xl mb-1">${s.emoji}</div>
+        <div class="display-font font-bold tracking-widest text-xs">${s.name}</div>
+        <div class="text-[9px] text-slate-500 mt-1 leading-tight">${s.desc}</div>
+      </button>
+    `).join('');
+
+    // Colors
+    const colorGrid = document.getElementById('settingsColorGrid');
+    const userColors = currentUser.colors || [];
+    colorGrid.innerHTML = Object.entries(COLORS).map(([key, c]) => `
+      <button class="color-swatch ${userColors.includes(key) ? 'selected' : ''}"
+        style="--swatch-color: ${c.hex}"
+        onclick="toggleSettingsColor('${key}')">
+        <div class="color-circle"></div>
+        <span class="color-name">${c.name}</span>
+      </button>
+    `).join('');
+    document.getElementById('settingsColorCount').textContent =
+      `(${userColors.length}/${MAX_COLORS} selected)`;
+
+    // Gender
+    const genderGrid = document.getElementById('settingsGenderGrid');
+    genderGrid.innerHTML = `
+      <button class="select-card ${currentUser.gender === 'boy' ? 'selected' : ''}"
+        onclick="changeGender('boy')">
+        <div class="text-5xl mb-2">👦</div>
+        <div class="display-font font-bold tracking-widest text-sm">BOY</div>
+      </button>
+      <button class="select-card ${currentUser.gender === 'girl' ? 'selected' : ''}"
+        onclick="changeGender('girl')">
+        <div class="text-5xl mb-2">👧</div>
+        <div class="display-font font-bold tracking-widest text-sm">GIRL</div>
+      </button>
+    `;
+  }
+
+  async function changeTheme(themeKey) {
+    if (!THEMES[themeKey]) return;
+    if (THEMES[themeKey].premium && !isPremium()) {
+      if (confirm(`The "${THEMES[themeKey].name}" theme is a Premium perk. Open the Premium screen to learn more?`)) {
+        openPremium();
+      }
+      return;
+    }
+    currentUser.theme = themeKey;
+    applyTheme(themeKey);
+    await updateUser(currentUser.username, { theme: themeKey });
+    renderSettings();
+  }
+
+  async function changeStyle(styleKey) {
+    if (!STYLES[styleKey]) return;
+    currentUser.style = styleKey;
+    document.getElementById('profileStyle').textContent = STYLES[styleKey].name;
+    await updateUser(currentUser.username, { style: styleKey });
+    renderSettings();
+  }
+
+  async function changeGender(g) {
+    currentUser.gender = g;
+    document.getElementById('profileAvatar').textContent = g === 'boy' ? '👦' : '👧';
+    await updateUser(currentUser.username, { gender: g });
+    renderSettings();
+  }
+
+  async function toggleSettingsColor(key) {
+    const colors = [...(currentUser.colors || [])];
+    const idx = colors.indexOf(key);
+    if (idx > -1) {
+      colors.splice(idx, 1);
+    } else {
+      if (colors.length >= MAX_COLORS) return;
+      colors.push(key);
+    }
+    currentUser.colors = colors;
+    await updateUser(currentUser.username, { colors });
+    // Update profile badge dots live
+    refreshProfileColors();
+    renderSettings();
+    // Re-render closet so signature sparkles update
+    renderCloset();
+  }
+
+  function refreshProfileColors() {
+    const colorsEl = document.getElementById('profileColors');
+    const colorsWrap = document.querySelector('.profile-colors-wrap');
+    const colorsDivider = document.querySelector('.profile-colors-divider');
+    if (currentUser.colors && currentUser.colors.length > 0) {
+      colorsEl.innerHTML = currentUser.colors
+        .map(key => COLORS[key]
+          ? `<span class="color-dot" style="--dot-color: ${COLORS[key].hex}" title="${COLORS[key].name}"></span>`
+          : '')
+        .join('');
+      colorsWrap.style.display = '';
+      colorsDivider.style.display = '';
+    } else {
+      colorsWrap.style.display = 'none';
+      colorsDivider.style.display = 'none';
+    }
+  }
+
+  // ============ DANGER ZONE ============
+  async function settingsResetCloset() {
+    if (!currentUser) return;
+    const empty = closet.tops.length + closet.bottoms.length + closet.outerwear.length +
+                  closet.shoes.length + closet.accessories.length +
+                  (closet.fragrance?.length || 0) + (closet.pajamas?.length || 0) === 0;
+    if (empty) {
+      alert('Your closet is already empty.');
+      return;
+    }
+    if (!confirm('Empty your entire closet? Every item in every category will be deleted. This cannot be undone.')) return;
+    closet = { tops: [], bottoms: [], outerwear: [], shoes: [], accessories: [], fragrance: [], pajamas: [] };
+    currentOutfit = null;
+    loadedFavId = null;
+    lockedCats.clear();
+    await persistCloset();
+    renderCloset();
+    document.getElementById('output').innerHTML = `
+      <span class="text-cyan-400">Closet emptied.</span><br>
+      <span class="text-xs text-slate-600 mt-2 block">Add some clothes to your closet, pick a vibe, then hit STYLE ME!</span>`;
+  }
+
+  async function settingsClearFavorites() {
+    if (!currentUser) return;
+    if (favorites.length === 0) {
+      alert('You have no saved favorites yet.');
+      return;
+    }
+    if (!confirm(`Delete all ${favorites.length} saved outfit${favorites.length === 1 ? '' : 's'}? This cannot be undone.`)) return;
+    favorites = [];
+    loadedFavId = null;
+    await saveFavorites(currentUser.username, []);
+    renderFavorites();
+    if (currentOutfit) renderOutfit(currentOutfit);
+  }
+
+  async function settingsDeleteAccount() {
+    if (!currentUser) return;
+    if (!confirm(`⚠ This will permanently delete your account "${currentUser.username}" along with your closet and favorites. Continue?`)) return;
+    if (!confirm('Are you absolutely sure? This cannot be undone.')) return;
+    await deleteUserAccount(currentUser.username);
+    await logout();
+  }
+
+  // ============ PREMIUM ============
+  function isPremium() {
+    return !!(currentUser && currentUser.premium);
+  }
+
+  function openPremium() {
+    showScreen('premium');
+    updateUpgradeButton();
+  }
+
+  function closePremium() {
+    showScreen('main');
+  }
+
+  function updateUpgradeButton() {
+    const btn = document.getElementById('upgradeBtn');
+    if (!btn) return;
+    if (isPremium()) {
+      btn.innerHTML = '👑 PREMIUM ACTIVE — TURN OFF (DEMO)';
+      btn.style.background = 'linear-gradient(135deg, #6b7280, #4b5563)';
+      btn.style.color = 'white';
+      btn.style.borderColor = '#6b7280';
+      btn.style.boxShadow = 'none';
+    } else {
+      btn.innerHTML = '✨ TRY PREMIUM (DEMO) ✨';
+      btn.style.background = '';
+      btn.style.color = '';
+      btn.style.borderColor = '';
+      btn.style.boxShadow = '';
+    }
+  }
+
+  function updatePremiumStatusPill() {
+    const pill = document.getElementById('premiumStatusPill');
+    if (!pill) return;
+    if (isPremium()) {
+      pill.innerHTML = '👑 PREMIUM';
+      pill.classList.remove('upgrade');
+      pill.title = 'You are on Premium — tap to manage';
+    } else {
+      pill.innerHTML = '✨ UPGRADE';
+      pill.classList.add('upgrade');
+      pill.title = 'Upgrade to Premium';
+    }
+  }
+
+  async function activateDemoPremium() {
+    if (!currentUser) return;
+    const becoming = !isPremium();
+    currentUser.premium = becoming;
+    await updateUser(currentUser.username, { premium: becoming });
+    updatePremiumStatusPill();
+    updateUpgradeButton();
+
+    if (becoming) {
+      alert('🎉 Premium DEMO activated! All Premium perks are unlocked. (No money was charged — this is a demo.)');
+    } else {
+      alert('Premium DEMO turned off. Premium features are locked again.');
+      // If they had a premium theme on, fall back to default
+      if (THEMES[currentUser.theme]?.premium) {
+        currentUser.theme = 'cyber';
+        applyTheme('cyber');
+        await updateUser(currentUser.username, { theme: 'cyber' });
+      }
+    }
+
+    if (document.getElementById('settingsThemeGrid')) renderSettings();
+    renderFavorites();
+    renderHistory();
+  }
+
+  // Limits — varies by tier
+  const LIMITS = {
+    free:    { favorites: 20, history: 10 },
+    premium: { favorites: 999, history: 50 }
+  };
+  function getLimits() { return isPremium() ? LIMITS.premium : LIMITS.free; }
+
+  // ============ INIT ============
+  buildStyleGrid();
+  buildColorGrid();
+  boot();
+</script>
+</body>
+</html>
